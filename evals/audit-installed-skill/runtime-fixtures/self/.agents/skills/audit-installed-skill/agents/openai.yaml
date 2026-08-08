@@ -1,0 +1,7 @@
+interface:
+  display_name: "已安装技能审计器"
+  short_description: "用能力地图看懂 Skill 的定位、差异、原理、证据与不能做边界"
+  default_prompt: "使用 $audit-installed-skill 审计一个明确的 Skill 或 Skill 合集；冻结 logical 与 surface 清单，全量尝试安全入口，再输出逐 Skill 使用卡、工作原理和逐入口证据矩阵，明确区分成功、阻塞与失败。"
+
+policy:
+  allow_implicit_invocation: true

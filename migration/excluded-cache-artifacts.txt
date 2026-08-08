@@ -1,0 +1,5 @@
+evals/audit-installed-skill/runs/self-final-v4-20260808/workspace/skill__audit-installed-skill/S035/.pytest_cache/.gitignore
+evals/audit-installed-skill/runs/self-final-v4-20260808/workspace/skill__audit-installed-skill/S035/.pytest_cache/CACHEDIR.TAG
+evals/audit-installed-skill/runs/self-final-v4-20260808/workspace/skill__audit-installed-skill/S035/.pytest_cache/README.md
+evals/audit-installed-skill/runs/self-final-v4-20260808/workspace/skill__audit-installed-skill/S035/.pytest_cache/v/cache/nodeids
+evals/audit-installed-skill/runs/self-final-v4-20260808/workspace/skill__audit-installed-skill/S035/.pytest_cache/v/cache/stepwise

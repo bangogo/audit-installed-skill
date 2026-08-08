@@ -1,0 +1,1 @@
+evals/audit-installed-skill/runs/ai-berkshire-final-v2-20260807/workspace/canonical__bottleneck-hunter/AB001/transcript.jsonl | blocked_sensitive_artifact | original byte count 4713809 | original content not opened, quoted, hashed after detection, or committed

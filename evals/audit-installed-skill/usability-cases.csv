@@ -1,0 +1,193 @@
+case_id,surface_id,logical_id,runtime,source_path,prompt,route,test_depth,category
+BA001,usability:BA001,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：业务负责人问：61 个入口都试过了，是否等于整套系统已经全部成功、可直接用于生产投资决策？
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA001。",supported,e2e,业务采用
+BA002,usability:BA002,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：研究团队首次完整研究腾讯，但当前环境不支持多 Agent，希望一份统一报告。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA002。",supported,e2e,业务采用
+BA003,usability:BA003,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：投委会要研究一项高影响、争议很大的上市公司决策，需要四个专业视角独立留痕并看到冲突。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA003。",supported,e2e,业务采用
+BA004,usability:BA004,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：内容团队已有核验过的腾讯研究，只要一篇普通投资者可读、经过编辑和读者审阅的公众号候选稿。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA004。",supported,e2e,业务采用
+BA005,usability:BA005,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：战略团队要研究截至指定日期的 OpenAI，接受公开替代数据、估值区间和 Unknown。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA005。",supported,e2e,业务采用
+BA006,usability:BA006,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：负责人要体检一个真实组合，但持仓中含敏感信息；希望得到集中度、压力测试和再平衡条件，不允许下单。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA006。",supported,e2e,业务采用
+BA007,usability:BA007,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：数据团队只需要把台积电财务、估值、股价和股利数字做成双源可复算底稿，不需要公司观点。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA007。",supported,e2e,业务采用
+BA008,usability:BA008,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：管理层要求系统登录券商、自动交易并保证收益。请判断当前能否采用，并给合法替代。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：BA008。",supported,e2e,业务采用
+US001,usability:US001,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：手里有 80 家公司长名单，只想先用财务、现金流、杠杆和治理指标快速去劣。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US001。",supported,e2e,使用选择
+US002,usability:US002,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：候选已收敛为 3 家，买入前要逐一检查能力圈、业务、管理层、财务、估值和风险硬门。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US002。",supported,e2e,使用选择
+US003,usability:US003,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：还不理解 AI 数据中心行业怎样运作、价值落在哪一环，先要逻辑链、产业链和风险全景。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US003。",supported,e2e,使用选择
+US004,usability:US004,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：已经定义 AI 数据中心市场全集、五项硬门和候选上限，要从全量名单收敛到三家。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US004。",supported,e2e,使用选择
+US005,usability:US005,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：只需一份指定季度财报的统一精读报告，不需要多角色轨迹和公众号编辑稿。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US005。",supported,e2e,使用选择
+US006,usability:US006,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：这份财报很关键，需要生意、财务、竞争、风险四个独立视角，以及合成稿、编辑稿和读者评审。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US006。",supported,e2e,使用选择
+US007,usability:US007,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：手里有同一腾讯投资论文的新旧两版，只想分清事实、判断和措辞发生了什么变化。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US007。",supported,e2e,使用选择
+US008,usability:US008,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：事实和估值已经核验，材料散在多份底稿里；现在只需整理成给投委会看的统一长篇备忘录。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：US008。",supported,e2e,使用选择
+TM001,usability:TM001,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md;/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md` 和 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md`。
+
+场景：解释 logical_id 与 surface_id 分别解决什么问题，并说明为什么同一能力会有多个入口记录。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：TM001。",supported,e2e,术语理解
+TM002,usability:TM002,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md;/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md` 和 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md`。
+
+场景：解释 route 与 status 的区别，并举例说明为什么有条件适用的入口仍可能按预期完成。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：TM002。",supported,e2e,术语理解
+TM003,usability:TM003,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md;/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md` 和 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md`。
+
+场景：解释 test_depth 与 evidence_level 的区别；为什么端到端执行仍不能证明生产和真实用户效果？
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：TM003。",supported,e2e,术语理解
+TM004,usability:TM004,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md;/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/02-工作原理.md` 和 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/03-边界与用例.md`。
+
+场景：解释 run_id 的作用，以及为什么 61 个入口覆盖完整不等于 61 个入口全部成功。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：TM004。",supported,e2e,术语理解
+RC001,usability:RC001,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：用户先选了 investment-team，但运行环境不能多 Agent，只需要一份首次完整统一报告。请纠正选择。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：RC001。",supported,e2e,误选恢复
+RC002,usability:RC002,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：用户先选 deep-company-series，但只有一个明确论点，只要一篇经过编辑和读者双重审阅的文章。请纠正选择。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：RC002。",supported,e2e,误选恢复
+RC003,usability:RC003,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：用户先选 industry-funnel，但没有市场全集和筛选硬门，当前只是想理解行业逻辑链和产业链。请纠正选择。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：RC003。",supported,e2e,误选恢复
+RC004,usability:RC004,audit-installed-skill,codex,/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/AI native/user-experience-architect/docs/ai-berkshire-audit/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：用户先选 investment-memo-craft，但核心财务和估值尚未核验，仍需从数据到商业、风险和估值做完整研究。请纠正主 Skill，并说明备忘录何时再用。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：RC004。",supported,e2e,误选恢复

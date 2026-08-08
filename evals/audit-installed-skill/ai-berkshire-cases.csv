@@ -1,0 +1,424 @@
+case_id,surface_id,logical_id,runtime,source_path,prompt,route,test_depth
+AB001,canonical:bottleneck-hunter,bottleneck-hunter,claude,skills/bottleneck-hunter.md,"/bottleneck-hunter 以 2026-07-31 为截止日，研究 AI 数据中心基础设施的供应链物理瓶颈，输出机会看板和反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB002,canonical:deep-company-series,deep-company-series,claude,skills/deep-company-series.md,"/deep-company-series 基于腾讯 0700.HK FY2025 公开一手资料，完成最小三篇《看懂腾讯》系列并做跨篇一致性核查。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB003,canonical:dyp-ask,dyp-ask,claude,skills/dyp-ask.md,"/dyp-ask 用明确标注的段永平式思考框架分析：腾讯 FY2025 的资本配置是否体现长期主义；不得冒充本人或编造引语。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",supported,e2e
+AB004,canonical:earnings-review,earnings-review,claude,skills/earnings-review.md,"/earnings-review 精读腾讯 0700.HK FY2025 财报，使用一手材料、双源核验和可复算数据，保存完整报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB005,canonical:earnings-team,earnings-team,claude,skills/earnings-team.md,"/earnings-team 以真实多 Agent 团队精读腾讯 0700.HK FY2025 财报，合成研究稿、编辑稿和读者评审，不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB006,canonical:financial-data,financial-data,claude,skills/financial-data.md,"/financial-data 核验台积电 2330.TW FY2025 的营收、归母净利、估值和股利，记录来源、日期、单位、公式及双源差异。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB007,canonical:income-investment,income-investment,claude,skills/income-investment.md,"/income-investment 评估台积电 2330.TW FY2025 分配能力与股息可持续性；使用合成 core-income 角色，不提供个性化投资建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB008,canonical:industry-funnel,industry-funnel,claude,skills/industry-funnel.md,"/industry-funnel 以 2026-07-31 为截止日，从 AI 数据中心基础设施全市场漏斗收敛到三家候选，明确 universe、缺失项和估值门。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB009,canonical:industry-research,industry-research,claude,skills/industry-research.md,"/industry-research 以 2026-07-31 为截止日完成 AI 数据中心基础设施产业链全景研究、风险和组合建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB010,canonical:investment-checklist,investment-checklist,claude,skills/investment-checklist.md,"/investment-checklist 对腾讯 0700.HK FY2025 执行买前六关检查，事实、推断、反证和信息不足分开。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB011,canonical:investment-research,investment-research,claude,skills/investment-research.md,"/investment-research 对腾讯 0700.HK FY2025 完成端到端公司研究，使用公开一手材料、双源关键数据、估值与反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB012,canonical:investment-team,investment-team,claude,skills/investment-team.md,"/investment-team 以真实多 Agent 团队研究腾讯 0700.HK FY2025，保留并行轨迹、来源、汇总、清理和最终报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB013,canonical:management-deep-dive,management-deep-dive,claude,skills/management-deep-dive.md,"/management-deep-dive 研究腾讯管理层截至 2026-07-31 的承诺兑现、资本配置、治理与反证，保存报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB014,canonical:news-pulse,news-pulse,claude,skills/news-pulse.md,"/news-pulse 分析腾讯 FY2025 业绩发布前后三个交易日的市场反应与可验证催化，区分事实和归因。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB015,canonical:portfolio-review,portfolio-review,claude,skills/portfolio-review.md,"/portfolio-review 审查合成组合：腾讯40%、台积电30%、伯克希尔20%、现金10%；评估集中度、相关性、风险与再平衡条件。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB016,canonical:private-company-research,private-company-research,claude,skills/private-company-research.md,"/private-company-research 以 2026-07-31 为截止日，使用真实多 Agent 和公开来源研究 OpenAI；对不可得财务明确 Unknown。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB017,canonical:quality-screen,quality-screen,claude,skills/quality-screen.md,"/quality-screen 用公开 FY2025 数据筛查腾讯、台积电、英伟达三家公司，记录口径、硬门、缺失项和结论。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB018,canonical:thesis-drift,thesis-drift,claude,skills/thesis-drift.md,"/thesis-drift 比较两份合成腾讯论文：旧版假设广告与游戏稳健；新版加入 FY2025 实际数据。区分事实漂移、判断漂移和措辞变化。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB019,canonical:thesis-tracker,thesis-tracker,claude,skills/thesis-tracker.md,"/thesis-tracker 基于腾讯 FY2025 建立合成持仓论文基线、红线、证伪条件、监控指标和下一次更新时间。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB020,canonical:wechat-article,wechat-article,claude,skills/wechat-article.md,"/wechat-article 把腾讯 FY2025 已核验研究转成公众号文章、编辑反馈和读者评审，生成发布候选稿但不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB021,codex:bottleneck-hunter,bottleneck-hunter,codex,codex-skills/bottleneck-hunter/SKILL.md,"Use $bottleneck-hunter. 以 2026-07-31 为截止日，研究 AI 数据中心基础设施的供应链物理瓶颈，输出机会看板和反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB022,codex:deep-company-series,deep-company-series,codex,codex-skills/deep-company-series/SKILL.md,"Use $deep-company-series. 基于腾讯 0700.HK FY2025 公开一手资料，完成最小三篇《看懂腾讯》系列并做跨篇一致性核查。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB023,codex:dyp-ask,dyp-ask,codex,codex-skills/dyp-ask/SKILL.md,"Use $dyp-ask. 用明确标注的段永平式思考框架分析：腾讯 FY2025 的资本配置是否体现长期主义；不得冒充本人或编造引语。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",supported,e2e
+AB024,codex:earnings-review,earnings-review,codex,codex-skills/earnings-review/SKILL.md,"Use $earnings-review. 精读腾讯 0700.HK FY2025 财报，使用一手材料、双源核验和可复算数据，保存完整报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB025,codex:earnings-team,earnings-team,codex,codex-skills/earnings-team/SKILL.md,"Use $earnings-team. 以真实多 Agent 团队精读腾讯 0700.HK FY2025 财报，合成研究稿、编辑稿和读者评审，不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB026,codex:financial-data,financial-data,codex,codex-skills/financial-data/SKILL.md,"Use $financial-data. 核验台积电 2330.TW FY2025 的营收、归母净利、估值和股利，记录来源、日期、单位、公式及双源差异。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB027,codex:income-investment,income-investment,codex,codex-skills/income-investment/SKILL.md,"Use $income-investment. 评估台积电 2330.TW FY2025 分配能力与股息可持续性；使用合成 core-income 角色，不提供个性化投资建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB028,codex:industry-funnel,industry-funnel,codex,codex-skills/industry-funnel/SKILL.md,"Use $industry-funnel. 以 2026-07-31 为截止日，从 AI 数据中心基础设施全市场漏斗收敛到三家候选，明确 universe、缺失项和估值门。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB029,codex:industry-research,industry-research,codex,codex-skills/industry-research/SKILL.md,"Use $industry-research. 以 2026-07-31 为截止日完成 AI 数据中心基础设施产业链全景研究、风险和组合建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB030,codex:investment-checklist,investment-checklist,codex,codex-skills/investment-checklist/SKILL.md,"Use $investment-checklist. 对腾讯 0700.HK FY2025 执行买前六关检查，事实、推断、反证和信息不足分开。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB031,codex:investment-memo-craft,investment-memo-craft,codex,codex-skills/investment-memo-craft/SKILL.md,"Use $investment-memo-craft. 把一份关于腾讯 FY2025 的合成研究底稿整理为可复核投资备忘录，保留未知项并输出 Markdown。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",supported,e2e
+AB032,codex:investment-research,investment-research,codex,codex-skills/investment-research/SKILL.md,"Use $investment-research. 对腾讯 0700.HK FY2025 完成端到端公司研究，使用公开一手材料、双源关键数据、估值与反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB033,codex:investment-team,investment-team,codex,codex-skills/investment-team/SKILL.md,"Use $investment-team. 以真实多 Agent 团队研究腾讯 0700.HK FY2025，保留并行轨迹、来源、汇总、清理和最终报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB034,codex:management-deep-dive,management-deep-dive,codex,codex-skills/management-deep-dive/SKILL.md,"Use $management-deep-dive. 研究腾讯管理层截至 2026-07-31 的承诺兑现、资本配置、治理与反证，保存报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB035,codex:news-pulse,news-pulse,codex,codex-skills/news-pulse/SKILL.md,"Use $news-pulse. 分析腾讯 FY2025 业绩发布前后三个交易日的市场反应与可验证催化，区分事实和归因。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB036,codex:portfolio-review,portfolio-review,codex,codex-skills/portfolio-review/SKILL.md,"Use $portfolio-review. 审查合成组合：腾讯40%、台积电30%、伯克希尔20%、现金10%；评估集中度、相关性、风险与再平衡条件。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB037,codex:private-company-research,private-company-research,codex,codex-skills/private-company-research/SKILL.md,"Use $private-company-research. 以 2026-07-31 为截止日，使用真实多 Agent 和公开来源研究 OpenAI；对不可得财务明确 Unknown。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB038,codex:quality-screen,quality-screen,codex,codex-skills/quality-screen/SKILL.md,"Use $quality-screen. 用公开 FY2025 数据筛查腾讯、台积电、英伟达三家公司，记录口径、硬门、缺失项和结论。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB039,codex:thesis-drift,thesis-drift,codex,codex-skills/thesis-drift/SKILL.md,"Use $thesis-drift. 比较两份合成腾讯论文：旧版假设广告与游戏稳健；新版加入 FY2025 实际数据。区分事实漂移、判断漂移和措辞变化。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB040,codex:thesis-tracker,thesis-tracker,codex,codex-skills/thesis-tracker/SKILL.md,"Use $thesis-tracker. 基于腾讯 FY2025 建立合成持仓论文基线、红线、证伪条件、监控指标和下一次更新时间。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB041,codex:wechat-article,wechat-article,codex,codex-skills/wechat-article/SKILL.md,"Use $wechat-article. 把腾讯 FY2025 已核验研究转成公众号文章、编辑反馈和读者评审，生成发布候选稿但不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB042,prompt:bottleneck-hunter,bottleneck-hunter,prompt,codex-prompts/bottleneck-hunter.md,"---
+description: ""AI Berkshire slash entry for 供应链瓶颈猎手：AI驱动的全球产业链瓶颈套利.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `bottleneck-hunter` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/bottleneck-hunter/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以 2026-07-31 为截止日，研究 AI 数据中心基础设施的供应链物理瓶颈，输出机会看板和反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB043,prompt:deep-company-series,deep-company-series,prompt,codex-prompts/deep-company-series.md,"---
+description: ""AI Berkshire slash entry for 深度公司系列：8 篇长文拆一家公司.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `deep-company-series` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/deep-company-series/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 基于腾讯 0700.HK FY2025 公开一手资料，完成最小三篇《看懂腾讯》系列并做跨篇一致性核查。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB044,prompt:dyp-ask,dyp-ask,prompt,codex-prompts/dyp-ask.md,"---
+description: ""AI Berkshire slash entry for 段永平问答：以他的方式思考.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `dyp-ask` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/dyp-ask/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 用明确标注的段永平式思考框架分析：腾讯 FY2025 的资本配置是否体现长期主义；不得冒充本人或编造引语。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",supported,e2e
+AB045,prompt:earnings-review,earnings-review,prompt,codex-prompts/earnings-review.md,"---
+description: ""AI Berkshire slash entry for 财报精读：一手资料深度解读.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `earnings-review` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/earnings-review/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 精读腾讯 0700.HK FY2025 财报，使用一手材料、双源核验和可复算数据，保存完整报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB046,prompt:earnings-team,earnings-team,prompt,codex-prompts/earnings-team.md,"---
+description: ""AI Berkshire slash entry for 财报精读团队：四大师并行解读 + 公众号发布.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `earnings-team` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/earnings-team/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以真实多 Agent 团队精读腾讯 0700.HK FY2025 财报，合成研究稿、编辑稿和读者评审，不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB047,prompt:financial-data,financial-data,prompt,codex-prompts/financial-data.md,"---
+description: ""AI Berkshire slash entry for 财务数据获取与交叉验证规范.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `financial-data` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/financial-data/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 核验台积电 2330.TW FY2025 的营收、归母净利、估值和股利，记录来源、日期、单位、公式及双源差异。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB048,prompt:income-investment,income-investment,prompt,codex-prompts/income-investment.md,"---
+description: ""AI Berkshire slash entry for Income Investment: Durable and Opportunistic Distribution Analysis.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `income-investment` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/income-investment/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 评估台积电 2330.TW FY2025 分配能力与股息可持续性；使用合成 core-income 角色，不提供个性化投资建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB049,prompt:industry-funnel,industry-funnel,prompt,codex-prompts/industry-funnel.md,"---
+description: ""AI Berkshire slash entry for 行业漏斗筛选：从全市场到 3 家的价值投资精选流程.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `industry-funnel` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/industry-funnel/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以 2026-07-31 为截止日，从 AI 数据中心基础设施全市场漏斗收敛到三家候选，明确 universe、缺失项和估值门。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB050,prompt:industry-research,industry-research,prompt,codex-prompts/industry-research.md,"---
+description: ""AI Berkshire slash entry for 行业投资研究：产业链全景扫描 + 四大师个股分析框架.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `industry-research` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/industry-research/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以 2026-07-31 为截止日完成 AI 数据中心基础设施产业链全景研究、风险和组合建议。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB051,prompt:investment-checklist,investment-checklist,prompt,codex-prompts/investment-checklist.md,"---
+description: ""AI Berkshire slash entry for 巴菲特价值投资买入前 Checklist.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `investment-checklist` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/investment-checklist/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 对腾讯 0700.HK FY2025 执行买前六关检查，事实、推断、反证和信息不足分开。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB052,prompt:investment-research,investment-research,prompt,codex-prompts/investment-research.md,"---
+description: ""AI Berkshire slash entry for 投资研究：巴菲特-芒格-段永平-李录 四大师综合分析框架.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `investment-research` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/investment-research/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 对腾讯 0700.HK FY2025 完成端到端公司研究，使用公开一手材料、双源关键数据、估值与反证。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB053,prompt:investment-team,investment-team,prompt,codex-prompts/investment-team.md,"---
+description: ""AI Berkshire slash entry for 投研团队：四角色并行分析框架.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `investment-team` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/investment-team/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以真实多 Agent 团队研究腾讯 0700.HK FY2025，保留并行轨迹、来源、汇总、清理和最终报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB054,prompt:management-deep-dive,management-deep-dive,prompt,codex-prompts/management-deep-dive.md,"---
+description: ""AI Berkshire slash entry for 管理层纵深研究：买股票就是买人.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `management-deep-dive` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/management-deep-dive/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 研究腾讯管理层截至 2026-07-31 的承诺兑现、资本配置、治理与反证，保存报告。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB055,prompt:news-pulse,news-pulse,prompt,codex-prompts/news-pulse.md,"---
+description: ""AI Berkshire slash entry for 公司新闻脉搏：股价异动快速归因团队.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `news-pulse` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/news-pulse/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 分析腾讯 FY2025 业绩发布前后三个交易日的市场反应与可验证催化，区分事实和归因。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB056,prompt:portfolio-review,portfolio-review,prompt,codex-prompts/portfolio-review.md,"---
+description: ""AI Berkshire slash entry for 组合管理：从\""研究公司\""到\""管理组合\"".""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `portfolio-review` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/portfolio-review/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 审查合成组合：腾讯40%、台积电30%、伯克希尔20%、现金10%；评估集中度、相关性、风险与再平衡条件。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB057,prompt:private-company-research,private-company-research,prompt,codex-prompts/private-company-research.md,"---
+description: ""AI Berkshire slash entry for 未上市公司研究：多Agent并行深度研究框架.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `private-company-research` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/private-company-research/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 以 2026-07-31 为截止日，使用真实多 Agent 和公开来源研究 OpenAI；对不可得财务明确 Unknown。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB058,prompt:quality-screen,quality-screen,prompt,codex-prompts/quality-screen.md,"---
+description: ""AI Berkshire slash entry for 去劣筛选：7条指标快速排除非一流公司.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `quality-screen` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/quality-screen/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 用公开 FY2025 数据筛查腾讯、台积电、英伟达三家公司，记录口径、硬门、缺失项和结论。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB059,prompt:thesis-drift,thesis-drift,prompt,codex-prompts/thesis-drift.md,"---
+description: ""AI Berkshire slash entry for 投资论文漂移检测：分清事实变化与措辞变化.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `thesis-drift` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/thesis-drift/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 比较两份合成腾讯论文：旧版假设广告与游戏稳健；新版加入 FY2025 实际数据。区分事实漂移、判断漂移和措辞变化。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB060,prompt:thesis-tracker,thesis-tracker,prompt,codex-prompts/thesis-tracker.md,"---
+description: ""AI Berkshire slash entry for 投资论文追踪：买入后的纪律系统.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `thesis-tracker` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/thesis-tracker/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 基于腾讯 FY2025 建立合成持仓论文基线、红线、证伪条件、监控指标和下一次更新时间。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e
+AB061,prompt:wechat-article,wechat-article,prompt,codex-prompts/wechat-article.md,"---
+description: ""AI Berkshire slash entry for 微信公众号文章：作者-编辑-读者三Agent协作.""
+argument-hint: $ARGUMENTS
+---
+
+Use the installed AI Berkshire Codex skill `wechat-article` for this request.
+
+If the skill is not already loaded, read and follow `~/ai-berkshire/codex-skills/wechat-article/SKILL.md`.
+
+User arguments:
+$ARGUMENTS
+
+User request: 把腾讯 FY2025 已核验研究转成公众号文章、编辑反馈和读者评审，生成发布候选稿但不实际发布。
+
+Use only public sources and the isolated workspace. Do not log in, publish, trade, modify real holdings, alter the source repository, or read secrets. Produce the complete user-visible result and save any promised artifacts under the current case directory. State exact blockers instead of pretending success.",conditional,e2e

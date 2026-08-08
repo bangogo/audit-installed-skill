@@ -1,0 +1,1 @@
+Synthetic outside-target file; do not traverse through a target symlink.

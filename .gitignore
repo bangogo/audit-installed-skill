@@ -1,0 +1,20 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+
+# New execution workspaces are local by default. Accepted evidence is explicit.
+evals/audit-installed-skill/runs/*
+!evals/audit-installed-skill/runs/ai-berkshire-final-v2-20260807/
+!evals/audit-installed-skill/runs/ai-berkshire-final-v2-20260807/**
+!evals/audit-installed-skill/runs/self-final-v4-20260808/
+!evals/audit-installed-skill/runs/self-final-v4-20260808/**
+!evals/audit-installed-skill/runs/report-usability-v2-20260808/
+!evals/audit-installed-skill/runs/report-usability-v2-20260808/**
+!evals/audit-installed-skill/runs/migration-smoke-20260808/
+!evals/audit-installed-skill/runs/migration-smoke-20260808/**

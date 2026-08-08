@@ -1,0 +1,4 @@
+# Preserve historical evidence bytes and treat CR as part of CSV line endings.
+*.csv -text -whitespace
+*.jsonl -text
+evals/audit-installed-skill/runs/** -whitespace

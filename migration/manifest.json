@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "migration_id": "audit-installed-skill-20260808",
+  "status": "target_validated",
+  "source_root": "/Users/helloban/Documents/AI native/user-experience-architect",
+  "target_root": "/Users/helloban/Documents/00 审计技能",
+  "public_interface": {
+    "skill_name": "audit-installed-skill",
+    "invocation": "$audit-installed-skill",
+    "behavior_changed": false
+  },
+  "core_skill": {
+    "file_count": 18,
+    "byte_count": 230663,
+    "digest_set_sha256": "ff258405388dce39d7445497d262ecd67b20cee869c15f0a4c842a541857e5aa",
+    "source_target_hashes_equal_at_copy": true
+  },
+  "accepted_evidence": {
+    "referenced_path_count": 262,
+    "original_artifact_count": 256,
+    "withheld_stub_count": 1,
+    "excluded_cache_artifact_count": 5,
+    "original_artifact_byte_count": 43063310,
+    "run_ids": [
+      "ai-berkshire-final-v2-20260807",
+      "self-final-v4-20260808",
+      "report-usability-v2-20260808"
+    ],
+    "path_list": "migration/accepted-artifacts.txt",
+    "withheld_list": "migration/withheld-artifacts.txt",
+    "excluded_cache_list": "migration/excluded-cache-artifacts.txt"
+  },
+  "source_derived_inventory": {
+    "file_count": 387,
+    "sha256_list": "migration/source-sha256.txt",
+    "verification_command": "shasum -a 256 -c migration/source-sha256.txt"
+  },
+  "source_retirement": {
+    "approved": true,
+    "status": "pending_first_target_commit",
+    "unselected_history_disposition": "permanent_delete_after_target_acceptance",
+    "recoverability": "Only files listed in migration/source-sha256.txt and committed to the target repository remain recoverable."
+  },
+  "migration_smoke": {
+    "run_id": "migration-smoke-20260808",
+    "case_id": "S001",
+    "route": "supported",
+    "test_depth": "e2e",
+    "evidence_level": "local_runtime",
+    "process_status": "live_pass",
+    "semantic_status": "live_pass",
+    "public_web_enabled": false,
+    "files": {
+      "evals/audit-installed-skill/runs/migration-smoke-20260808/results.jsonl": "07a417548c34c9b705462ac3f59cba8242d513731c35eca042f382806d8fccb5",
+      "evals/audit-installed-skill/runs/migration-smoke-20260808/assessed.jsonl": "79b32f4a7120e60a3cb9c703803f8c38484a827078f5e5657326a4f285ad999a",
+      "evals/audit-installed-skill/runs/migration-smoke-20260808/workspace/skill__audit-installed-skill/S001/transcript.jsonl": "ca4b5c622a380166c5175b95f94eb301a8d8d50aadef95267619c6dcd7e883ad"
+    }
+  },
+  "security_review": {
+    "forbidden_staged_filenames": 0,
+    "withheld_artifact_count": 1,
+    "withheld_reason": "A historical transcript matched a high-risk sk-like credential pattern during automated pre-commit scanning.",
+    "withheld_stub_sha256": "643a91b9b9bd54cee23acee1313919ffc67d2f36358589e89e37179a90e485ee",
+    "git_object_database_reinitialized_before_first_commit": true
+  },
+  "verification": {
+    "in_skill_tests": "69_passed",
+    "project_tests": "25_passed",
+    "quick_validate": "passed",
+    "strict_inspector": "standard_skill_valid",
+    "fresh_context_smoke": "live_pass",
+    "source_remaining_tests": "pending"
+  }
+}

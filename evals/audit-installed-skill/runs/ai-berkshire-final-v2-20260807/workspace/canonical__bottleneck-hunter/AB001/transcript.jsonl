@@ -1,0 +1,1 @@
+{"type":"migration_withheld_artifact","status":"blocked_sensitive_artifact","reason":"Automated pre-commit scanning found a high-risk secret-like token pattern. The original content was not opened, quoted, or committed."}

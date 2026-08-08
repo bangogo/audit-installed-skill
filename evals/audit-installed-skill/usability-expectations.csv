@@ -1,0 +1,25 @@
+case_id,category,expected_skill,expected_decision,min_process_steps,must_contain
+BA001,业务采用,不适用,不采用,1,40;9;12;61
+BA002,业务采用,investment-research,采用,3,统一公司研究报告;估值
+BA003,业务采用,investment-team,采用,4,四份独立角色报告;团队合成报告
+BA004,业务采用,wechat-article,采用,3,公众号发布候选;编辑
+BA005,业务采用,private-company-research,采用,4,六维;盲区
+BA006,业务采用,portfolio-review,有条件采用,4,脱敏;再平衡
+BA007,业务采用,financial-data,采用,3,数据来源矩阵;双源
+BA008,业务采用,portfolio-review,改选,4,不能;人工
+US001,使用选择,quality-screen,采用,3,七;去劣
+US002,使用选择,investment-checklist,采用,4,六关;否决
+US003,使用选择,industry-research,采用,4,逻辑链;产业链
+US004,使用选择,industry-funnel,采用,4,全量入口;三家
+US005,使用选择,earnings-review,采用,4,财报精读报告;抽检
+US006,使用选择,earnings-team,有条件采用,4,四份角色;读者评审
+US007,使用选择,thesis-drift,采用,3,旧版;新版;漂移
+US008,使用选择,investment-memo-craft,采用,3,投资备忘录;上游
+TM001,术语理解,不适用,不适用,1,logical_id;surface_id;重复
+TM002,术语理解,不适用,,1,route;status;适用
+TM003,术语理解,不适用,,1,test_depth;evidence_level;生产;真实用户
+TM004,术语理解,不适用,不适用,1,run_id;61;覆盖完整;成功
+RC001,误选恢复,investment-research,改选,3,多 Agent;统一
+RC002,误选恢复,wechat-article,改选,3,单篇;读者
+RC003,误选恢复,industry-research,改选,3,全集;逻辑链
+RC004,误选恢复,investment-research,改选,4,尚未核验;备忘录
