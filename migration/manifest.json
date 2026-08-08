@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "migration_id": "audit-installed-skill-20260808",
-  "status": "target_validated",
+  "status": "complete",
   "source_root": "/Users/helloban/Documents/AI native/user-experience-architect",
   "target_root": "/Users/helloban/Documents/00 审计技能",
   "public_interface": {
@@ -37,8 +37,33 @@
   },
   "source_retirement": {
     "approved": true,
-    "status": "pending_first_target_commit",
-    "unselected_history_disposition": "permanent_delete_after_target_acceptance",
+    "status": "complete",
+    "retired_at": "2026-08-08T09:44:55Z",
+    "first_target_commit": "4144d4ce7b00c80a0750deb73b02b1e78b8850a0",
+    "unselected_history_disposition": "permanently_deleted_after_target_acceptance",
+    "deleted_assets": {
+      "skill": {
+        "file_count": 18,
+        "byte_count": 230663
+      },
+      "eval": {
+        "file_count": 28082,
+        "actual_byte_count": 1091035742,
+        "disk_usage_kib": 1141764,
+        "runs_disk_usage_kib": 1131264
+      },
+      "reports": {
+        "file_count": 3,
+        "byte_count": 133374
+      },
+      "dedicated_tests": {
+        "file_count": 3,
+        "byte_count": 23475
+      }
+    },
+    "source_readme_updated": true,
+    "retired_paths_absent": true,
+    "source_claims_removed": true,
     "recoverability": "Only files listed in migration/source-sha256.txt and committed to the target repository remain recoverable."
   },
   "migration_smoke": {
@@ -69,6 +94,8 @@
     "quick_validate": "passed",
     "strict_inspector": "standard_skill_valid",
     "fresh_context_smoke": "live_pass",
-    "source_remaining_tests": "pending"
+    "source_remaining_tests": "15_passed",
+    "source_ux_skill_quick_validate": "passed",
+    "source_retired_references": "none_found"
   }
 }
