@@ -3,6 +3,9 @@ from __future__ import annotations
 import csv
 import json
 import re
+import runpy
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -10,6 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SKILL_DIR = ROOT / ".agents" / "skills" / "audit-installed-skill"
 SKILL_MD = SKILL_DIR / "SKILL.md"
+CLAUDE_SKILL_DIR = ROOT / ".claude" / "skills" / "audit-installed-skill"
 OPENAI_YAML = SKILL_DIR / "agents" / "openai.yaml"
 CASE_MATRIX = ROOT / "evals" / "audit-installed-skill" / "cases.csv"
 LIVE_RESULTS = ROOT / "evals" / "audit-installed-skill" / "live-results-final-v4.jsonl"
@@ -18,6 +22,7 @@ SELF_RUN_ID = "self-final-v4-20260808"
 USABILITY_CASES = ROOT / "evals" / "audit-installed-skill" / "usability-cases.csv"
 USABILITY_RESULTS = ROOT / "evals" / "audit-installed-skill" / "usability-assessed-v2.jsonl"
 USABILITY_RUN_ID = "report-usability-v2-20260808"
+CLAUDE_SMOKE_CASE = ROOT / "evals" / "audit-installed-skill" / "claude-smoke-case.csv"
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -38,6 +43,42 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
         frontmatter = parse_frontmatter(SKILL_MD.read_text(encoding="utf-8"))
         self.assertEqual({"name", "description"}, set(frontmatter))
         self.assertEqual("audit-installed-skill", frontmatter["name"])
+
+    def test_claude_code_project_entrypoint_reuses_the_canonical_skill(self) -> None:
+        self.assertTrue(CLAUDE_SKILL_DIR.is_symlink())
+        self.assertEqual(SKILL_DIR.resolve(), CLAUDE_SKILL_DIR.resolve())
+        self.assertTrue((CLAUDE_SKILL_DIR / "SKILL.md").is_file())
+
+    def test_release_changelog_records_the_current_compatible_version(self) -> None:
+        changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
+        self.assertIn("## [1.1.0] - 2026-08-09", changelog)
+        self.assertIn("向后兼容", changelog)
+
+    def test_historical_migration_hashes_verify_against_declared_snapshot(self) -> None:
+        completed = subprocess.run(
+            [sys.executable, str(ROOT / "migration" / "verify_snapshot.py")],
+            check=False,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(0, completed.returncode, completed.stderr or completed.stdout)
+        payload = json.loads(completed.stdout)
+        self.assertEqual("verified", payload["status"])
+        self.assertEqual(387, payload["declared_file_count"])
+        self.assertEqual(387, payload["listed_file_count"])
+        self.assertEqual(387, payload["verified_file_count"])
+
+    def test_migration_snapshot_parser_rejects_duplicate_and_count_drift(self) -> None:
+        namespace = runpy.run_path(str(ROOT / "migration" / "verify_snapshot.py"))
+        parse_hash_entries = namespace["parse_hash_entries"]
+        digest = "a" * 64
+        entries, failures, listed_count = parse_hash_entries(
+            [f"{digest}  README.md", f"{digest}  README.md"], 3
+        )
+        self.assertEqual([(digest, "README.md")], entries)
+        self.assertEqual(2, listed_count)
+        self.assertIn("duplicate_snapshot_path", {item["reason"] for item in failures})
+        self.assertIn("declared_file_count_mismatch", {item["reason"] for item in failures})
 
     def test_description_covers_all_three_user_goals(self) -> None:
         description = parse_frontmatter(SKILL_MD.read_text(encoding="utf-8"))[
@@ -75,6 +116,7 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
             "references/analysis-method.md",
             "references/audience-language.md",
             "references/inspection-workflow.md",
+            "references/evidence-acceptance.md",
             "references/report-contracts.md",
             "references/user-test-method.md",
             "references/capability-boundaries.md",
@@ -193,6 +235,14 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
         self.assertGreaterEqual(counts["unsupported"], 30)
         self.assertGreaterEqual(len({row["category"] for row in rows}), 18)
         self.assertTrue(all(row["initial_status"] == "not_run" for row in rows))
+
+    def test_claude_smoke_case_is_reviewed_data_not_an_arbitrary_command(self) -> None:
+        with CLAUDE_SMOKE_CASE.open(encoding="utf-8", newline="") as handle:
+            rows = list(csv.DictReader(handle))
+        self.assertEqual(1, len(rows))
+        self.assertEqual("claude", rows[0]["runtime"])
+        self.assertTrue(rows[0]["prompt"].startswith("/audit-installed-skill"))
+        self.assertNotIn("command", rows[0])
 
     def test_live_results_are_execution_evidence_separate_from_design_cases(self) -> None:
         self.assertTrue(LIVE_RESULTS.is_file())
