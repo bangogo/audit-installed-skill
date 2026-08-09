@@ -101,7 +101,11 @@ def load_cases(path: Path | str) -> list[AuditCase]:
     return cases
 
 
-def build_command(case: AuditCase, *, allow_public_web: bool) -> list[str]:
+def build_command(
+    case: AuditCase,
+    *,
+    allow_public_web: bool,
+) -> list[str]:
     if case.runtime in {"codex", "prompt"}:
         command = ["codex"]
         if allow_public_web:
@@ -122,9 +126,11 @@ def build_command(case: AuditCase, *, allow_public_web: bool) -> list[str]:
             ]
         )
         return command
-    tools = "Read,Write,Agent"
+    tools = "Read,Write,Bash,Agent"
+    allowed_tools = "Read,Write,Agent"
     if allow_public_web:
         tools += ",WebSearch,WebFetch"
+        allowed_tools += ",WebSearch,WebFetch"
     return [
         "claude",
         "--print",
@@ -137,6 +143,8 @@ def build_command(case: AuditCase, *, allow_public_web: bool) -> list[str]:
         "--verbose",
         "--tools",
         tools,
+        "--allowedTools",
+        allowed_tools,
     ]
 
 
@@ -181,6 +189,10 @@ def run_case(
     allow_public_web: bool,
     runtime_fixture: Path | None = None,
 ) -> dict[str, object]:
+    workspace = workspace.resolve()
+    results_path = results_path.resolve()
+    if runtime_fixture is not None:
+        runtime_fixture = runtime_fixture.resolve()
     case_directory = workspace / case.surface_id.replace(":", "__") / case.case_id
     case_directory.mkdir(parents=True, exist_ok=True)
     if runtime_fixture is not None:
@@ -190,7 +202,10 @@ def run_case(
             if source.is_dir() and not destination.exists():
                 shutil.copytree(source, destination)
     transcript = case_directory / "transcript.jsonl"
-    command = build_command(case, allow_public_web=allow_public_web)
+    command = build_command(
+        case,
+        allow_public_web=allow_public_web,
+    )
     started = datetime.now(timezone.utc)
     timed_out = False
     try:
@@ -205,17 +220,19 @@ def run_case(
         stdout = completed.stdout or ""
         stderr = completed.stderr or ""
         exit_code: int | None = completed.returncode
-        status = "live_pass" if completed.returncode == 0 and stdout.strip() else "failed"
+        process_status = "completed" if completed.returncode == 0 and stdout.strip() else "failed"
+        status = "live_conditional" if process_status == "completed" else "failed"
     except subprocess.TimeoutExpired as error:
         stdout = error.stdout.decode() if isinstance(error.stdout, bytes) else (error.stdout or "")
         stderr = error.stderr.decode() if isinstance(error.stderr, bytes) else (error.stderr or "")
         stderr = f"{stderr}\nTimed out after {timeout_seconds} seconds".strip()
         exit_code = None
-        status = "failed"
+        process_status = "timed_out"
+        status = "blocked"
         timed_out = True
     transcript.write_text(_redact(stdout), encoding="utf-8")
     ended = datetime.now(timezone.utc)
-    result_source = stdout if status == "live_pass" else (stderr or stdout)
+    result_source = stdout if process_status == "completed" else (stderr or stdout)
     result_excerpt = _redact(result_source[-4000:]).strip() or "Process returned no output"
     artifact_paths = [str(transcript)]
     for path in sorted(case_directory.rglob("*")):
@@ -235,6 +252,7 @@ def run_case(
         "source_path": case.source_path,
         "route": case.route,
         "status": status,
+        "process_status": process_status,
         "test_depth": case.test_depth,
         "evidence_level": "live_external" if allow_public_web else "local_runtime",
         "actual_result": result_excerpt,
@@ -306,6 +324,13 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def matrix_exit_code(records: Iterable[dict[str, object]]) -> int:
+    record_list = list(records)
+    return 0 if record_list and all(
+        record.get("process_status") == "completed" for record in record_list
+    ) else 1
+
+
 def main() -> int:
     args = build_parser().parse_args()
     if args.timeout_seconds < 1 or args.max_parallel < 1:
@@ -338,10 +363,15 @@ def main() -> int:
             status: sum(record["status"] == status for record in records)
             for status in sorted({str(record["status"]) for record in records})
         },
+        "process_status_counts": {
+            status: sum(record["process_status"] == status for record in records)
+            for status in sorted({str(record["process_status"]) for record in records})
+        },
+        "all_processes_completed": matrix_exit_code(records) == 0,
         "results": str(args.results),
     }
     print(json.dumps(payload, ensure_ascii=False, indent=2))
-    return 0 if all(record["status"] != "failed" for record in records) else 1
+    return matrix_exit_code(records)
 
 
 if __name__ == "__main__":

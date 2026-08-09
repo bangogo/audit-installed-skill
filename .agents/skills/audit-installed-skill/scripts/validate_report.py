@@ -7,6 +7,7 @@ import argparse
 import importlib.util
 import json
 import re
+import stat
 import sys
 from collections import Counter
 from dataclasses import asdict, dataclass
@@ -157,6 +158,12 @@ EVIDENCE_LEVEL_ORDER = (
 EXECUTION_STATUSES = {
     "not_run", "static_pass", "live_pass", "live_conditional", "blocked", "failed"
 }
+EVIDENCE_CONTRACTS = {"legacy", "accepted"}
+ACCEPTANCE_TRUE_FIELDS = (
+    "invocation_observed",
+    "semantic_result_accepted",
+    "artifact_result_accepted",
+)
 MACHINE_TERMS = (
     "logical_id", "surface_id", "run_id", "test_depth", "evidence_level",
     "live_pass", "live_conditional", "static_pass", "not_run", "live_external",
@@ -401,6 +408,106 @@ def load_evidence(path: Path) -> tuple[list[dict[str, object]], list[Issue]]:
     return records, issues
 
 
+def validate_live_acceptance(
+    record: dict[str, object],
+    *,
+    surface_id: str,
+    evidence_path: Path,
+) -> list[Issue]:
+    issues: list[Issue] = []
+    if record.get("transcript_blocker"):
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass retains a blocked transcript",
+            str(evidence_path),
+        ))
+    acceptance = record.get("acceptance")
+    if not isinstance(acceptance, dict):
+        return [Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass has no acceptance object", str(evidence_path),
+        )]
+    if not str(acceptance.get("method", "")).strip():
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass acceptance has no method", str(evidence_path),
+        ))
+    missing_true = [field for field in ACCEPTANCE_TRUE_FIELDS if acceptance.get(field) is not True]
+    if missing_true:
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass acceptance does not affirm: {', '.join(missing_true)}",
+            str(evidence_path),
+        ))
+    accepted_paths = acceptance.get("accepted_artifact_paths")
+    artifact_paths = record.get("artifact_paths")
+    if (
+        not isinstance(accepted_paths, list)
+        or not accepted_paths
+        or not all(str(item).strip() for item in accepted_paths)
+    ):
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass has no accepted_artifact_paths", str(evidence_path),
+        ))
+    elif not isinstance(artifact_paths, list) or not set(map(str, accepted_paths)).issubset(set(map(str, artifact_paths))):
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass acceptance cites an unlisted artifact", str(evidence_path),
+        ))
+    else:
+        evidence_root = evidence_path.parent.resolve()
+        for value in accepted_paths:
+            path = Path(str(value))
+            candidate = path if path.is_absolute() else evidence_root / path
+            try:
+                metadata = candidate.lstat()
+            except OSError:
+                issues.append(Issue(
+                    "unaccepted-live-pass", "evidence",
+                    f"{surface_id} accepted artifact is missing", str(evidence_path),
+                ))
+                continue
+            if stat.S_ISLNK(metadata.st_mode):
+                issues.append(Issue(
+                    "unaccepted-live-pass", "evidence",
+                    f"{surface_id} accepted artifact is a symlink", str(evidence_path),
+                ))
+                continue
+            try:
+                resolved = candidate.resolve(strict=True)
+                resolved.relative_to(evidence_root)
+            except (OSError, ValueError):
+                issues.append(Issue(
+                    "unaccepted-live-pass", "evidence",
+                    f"{surface_id} accepted artifact is outside the evidence root or unreadable",
+                    str(evidence_path),
+                ))
+                continue
+            if not stat.S_ISREG(metadata.st_mode):
+                issues.append(Issue(
+                    "unaccepted-live-pass", "evidence",
+                    f"{surface_id} accepted artifact is not a regular file", str(evidence_path),
+                ))
+    if str(record.get("process_status", "")) != "completed":
+        issues.append(Issue(
+            "unaccepted-live-pass", "evidence",
+            f"{surface_id} live_pass is not backed by a completed process", str(evidence_path),
+        ))
+    return issues
+
+
+def evidence_attempt(record: dict[str, object]) -> int:
+    value = record.get("attempt", 0)
+    if isinstance(value, (bool, float)):
+        return 0
+    try:
+        attempt = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return attempt if attempt > 0 else 0
+
+
 CAPABILITY_CONTRACT_FIELDS = {
     "logical_id", "display_name", "primary_source_path", "job_to_be_done",
     "business_problem", "trigger_scenarios", "anti_scenarios", "required_inputs",
@@ -617,6 +724,7 @@ def validate_full_coverage(
     target: Path,
     evidence_path: Path,
     contracts_path: Path,
+    evidence_contract: str = "legacy",
 ) -> tuple[list[Issue], dict[str, object]]:
     issues: list[Issue] = []
     summary: dict[str, object] = {
@@ -626,6 +734,8 @@ def validate_full_coverage(
         "inventory_complete": False,
         "execution_coverage_complete": False,
         "runtime_verified": False,
+        "acceptance_verified": False,
+        "evidence_contract": evidence_contract,
         "logical_count": 0,
         "entrypoint_count": 0,
         "evidence_record_count": 0,
@@ -651,6 +761,10 @@ def validate_full_coverage(
     }
     expected_surfaces = {
         str(item["surface_id"]) for item in target_report.get("entrypoints", [])
+    }
+    entrypoint_inventory = {
+        str(item["surface_id"]): item
+        for item in target_report.get("entrypoints", [])
     }
     summary["logical_count"] = len(expected_logical)
     summary["entrypoint_count"] = len(expected_surfaces)
@@ -762,11 +876,14 @@ def validate_full_coverage(
     issues.extend(evidence_issues)
     summary["evidence_record_count"] = len(records)
     records_by_surface: dict[str, list[dict[str, object]]] = {}
+    evidence_identities: set[tuple[object, object, object, object]] = set()
     required_evidence_fields = {
         "run_id", "surface_id", "logical_id", "attempt", "runtime", "source_path",
         "status", "test_depth",
         "evidence_level", "actual_result", "artifact_paths",
     }
+    if evidence_contract == "accepted":
+        required_evidence_fields.update({"case_id", "route", "process_status"})
     for record_number, record in enumerate(records, start=1):
         missing_fields = sorted(required_evidence_fields - set(record))
         if missing_fields:
@@ -781,6 +898,28 @@ def validate_full_coverage(
             continue
         surface_id = str(record["surface_id"])
         records_by_surface.setdefault(surface_id, []).append(record)
+        if evidence_contract == "accepted":
+            expected_entrypoint = entrypoint_inventory.get(surface_id)
+            if expected_entrypoint is None:
+                issues.append(Issue(
+                    "unexpected-evidence-surface", "evidence",
+                    f"Evidence contains an unknown surface_id: {surface_id}", str(evidence_path),
+                ))
+            else:
+                expected_logical_id = str(expected_entrypoint.get("logical_id", ""))
+                if str(record.get("logical_id", "")) != expected_logical_id:
+                    issues.append(Issue(
+                        "evidence-logical-mismatch", "evidence",
+                        f"{surface_id} logical_id does not match the inspected inventory",
+                        str(evidence_path),
+                    ))
+                expected_source = str(expected_entrypoint.get("path", ""))
+                if str(record.get("source_path", "")) != expected_source:
+                    issues.append(Issue(
+                        "evidence-source-mismatch", "evidence",
+                        f"{surface_id} source_path does not match the inspected inventory",
+                        str(evidence_path),
+                    ))
         status = str(record["status"])
         if status not in EXECUTION_STATUSES or status == "not_run":
             issues.append(Issue("invalid-full-status", "evidence", f"{surface_id} has status {status}", str(evidence_path)))
@@ -790,6 +929,30 @@ def validate_full_coverage(
             issues.append(Issue("invalid-evidence-level", "evidence", f"{surface_id} has invalid evidence_level", str(evidence_path)))
         if not str(record["actual_result"]).strip():
             issues.append(Issue("empty-evidence-result", "evidence", f"{surface_id} has no actual_result", str(evidence_path)))
+        if evidence_contract == "accepted":
+            attempt = evidence_attempt(record)
+            if attempt < 1:
+                issues.append(Issue(
+                    "invalid-evidence-attempt", "evidence",
+                    f"{surface_id} has invalid attempt", str(evidence_path),
+                ))
+            if type(record.get("attempt")) is not int:
+                issues.append(Issue(
+                    "invalid-evidence-attempt", "evidence",
+                    f"{surface_id} accepted evidence attempt must be a JSON integer", str(evidence_path),
+                ))
+            identity = (
+                record.get("run_id"), record.get("case_id"),
+                record.get("surface_id"), record.get("attempt"),
+            )
+            if identity in evidence_identities:
+                issues.append(Issue(
+                    "duplicate-evidence-identity", "evidence",
+                    f"Duplicate accepted evidence identity: {identity}", str(evidence_path),
+                ))
+            evidence_identities.add(identity)
+        if evidence_contract == "accepted" and status == "live_pass":
+            issues.extend(validate_live_acceptance(record, surface_id=surface_id, evidence_path=evidence_path))
 
     for surface_id in sorted(expected_surfaces):
         if surface_id not in records_by_surface:
@@ -797,11 +960,19 @@ def validate_full_coverage(
                 Issue("missing-evidence-record", "evidence", f"No evidence record for {surface_id}", str(evidence_path))
             )
 
-    latest_records = [
-        records_by_surface[surface][-1]
-        for surface in sorted(expected_surfaces)
-        if surface in records_by_surface
-    ]
+    latest_by_surface: dict[str, dict[str, object]] = {}
+    for surface in sorted(expected_surfaces):
+        candidates = records_by_surface.get(surface, [])
+        if not candidates:
+            continue
+        if evidence_contract == "accepted":
+            latest_by_surface[surface] = max(
+                enumerate(candidates),
+                key=lambda item: (evidence_attempt(item[1]), item[0]),
+            )[1]
+        else:
+            latest_by_surface[surface] = candidates[-1]
+    latest_records = [latest_by_surface[surface] for surface in sorted(latest_by_surface)]
     records_by_logical: dict[str, list[dict[str, object]]] = {}
     for record in latest_records:
         records_by_logical.setdefault(str(record.get("logical_id", "")), []).append(record)
@@ -894,11 +1065,12 @@ def validate_full_coverage(
         if route not in CAPABILITY_ROUTES:
             issues.append(Issue("invalid-surface-route", "逐入口执行矩阵", f"{surface_id} has route {route}", boundary_path.name))
         matching = [
-            record for record in records_by_surface.get(surface_id, [])
+            record for record in ([latest_by_surface[surface_id]] if surface_id in latest_by_surface else [])
             if str(record.get("run_id")) == run_id
             and str(record.get("status")) == status
             and str(record.get("test_depth")) == depth
             and str(record.get("evidence_level")) == level
+            and (evidence_contract == "legacy" or str(record.get("route")) == route)
         ]
         if not matching:
             issues.append(
@@ -920,7 +1092,13 @@ def validate_full_coverage(
     )
     summary["execution_coverage_complete"] = (
         expected_surfaces == set(records_by_surface)
-        and not any(issue.code in {"invalid-full-status", "missing-evidence-record"} for issue in issues)
+        and not any(issue.code in {
+            "invalid-full-status", "missing-evidence-record", "unexpected-evidence-surface",
+            "evidence-logical-mismatch", "evidence-source-mismatch", "invalid-evidence-attempt",
+            "invalid-test-depth", "invalid-evidence-level", "empty-evidence-result",
+            "invalid-evidence-record", "evidence-mismatch", "missing-live-artifact",
+            "duplicate-evidence-identity",
+        } for issue in issues)
     )
     status_counts = Counter(str(record.get("status")) for record in latest_records)
     depth_counts = Counter(str(record.get("test_depth")) for record in latest_records)
@@ -931,6 +1109,15 @@ def validate_full_coverage(
     observed_levels = [level for level in EVIDENCE_LEVEL_ORDER if level in level_counts]
     summary["highest_evidence_level"] = observed_levels[-1] if observed_levels else "structural"
     summary["runtime_verified"] = bool(summary["execution_coverage_complete"] and latest_records)
+    acceptance_issue_codes = {
+        "unaccepted-live-pass", "duplicate-evidence-identity", "invalid-evidence-attempt",
+    }
+    summary["acceptance_verified"] = bool(
+        evidence_contract == "accepted"
+        and summary["runtime_verified"]
+        and status_counts.get("live_pass", 0) > 0
+        and not any(issue.code in acceptance_issue_codes for issue in issues)
+    )
     summary["e2e_pass_count"] = sum(
         record.get("status") == "live_pass" and record.get("test_depth") == "e2e"
         for record in latest_records
@@ -1243,6 +1430,7 @@ def evaluate_package(
     coverage: str = "structural",
     evidence: Path | str | None = None,
     contracts: Path | str | None = None,
+    evidence_contract: str = "legacy",
 ) -> tuple[list[Issue], dict[str, object]]:
     root = Path(directory)
     issues: list[Issue] = []
@@ -1253,6 +1441,8 @@ def evaluate_package(
         "inventory_complete": False,
         "execution_coverage_complete": False,
         "runtime_verified": False,
+        "acceptance_verified": False,
+        "evidence_contract": evidence_contract,
         "logical_count": 0,
         "entrypoint_count": 0,
         "evidence_record_count": 0,
@@ -1307,6 +1497,7 @@ def evaluate_package(
                 Path(target),
                 Path(evidence),
                 Path(contracts),
+                evidence_contract,
             )
             issues.extend(full_issues)
     presentation_codes = {
@@ -1326,6 +1517,7 @@ def validate_package(
     coverage: str = "structural",
     evidence: Path | str | None = None,
     contracts: Path | str | None = None,
+    evidence_contract: str = "legacy",
 ) -> list[Issue]:
     return evaluate_package(
         directory,
@@ -1333,6 +1525,7 @@ def validate_package(
         coverage=coverage,
         evidence=evidence,
         contracts=contracts,
+        evidence_contract=evidence_contract,
     )[0]
 
 
@@ -1348,6 +1541,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--coverage", choices=("structural", "full"), default="structural")
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--contracts", type=Path)
+    parser.add_argument("--evidence-contract", choices=sorted(EVIDENCE_CONTRACTS), default="legacy")
     return parser
 
 
@@ -1361,6 +1555,7 @@ def main() -> int:
             coverage=args.coverage,
             evidence=args.evidence,
             contracts=args.contracts,
+            evidence_contract=args.evidence_contract,
         )
     else:
         try:
@@ -1379,19 +1574,31 @@ def main() -> int:
         if runtime_verified
         else "structural"
     )
-    scope_disclaimer = (
-        "A valid full result proves inventory and execution-record alignment; it does not prove "
-        "source truth, semantic quality, product success, production behavior, or real-user outcomes."
-        if runtime_verified
-        else "A valid result proves report structure only; it does not prove facts, MECE quality, "
-        "runtime behavior, product success, or real-user outcomes."
-    )
+    acceptance_verified = bool(coverage_summary.get("acceptance_verified"))
+    if acceptance_verified:
+        scope_disclaimer = (
+            "A valid accepted result proves inventory, execution records, and explicit acceptance assertions "
+            "are aligned; it does not independently prove the reviewer's judgment, production behavior, "
+            "or real-user outcomes."
+        )
+    elif runtime_verified:
+        scope_disclaimer = (
+            "A valid full result proves inventory and execution-record alignment; it does not prove "
+            "source truth, semantic quality, product success, production behavior, or real-user outcomes."
+        )
+    else:
+        scope_disclaimer = (
+            "A valid result proves report structure only; it does not prove facts, MECE quality, "
+            "runtime behavior, product success, or real-user outcomes."
+        )
     payload = {
         "valid": not issues,
         "mode": args.mode,
         "path": str(args.path),
         "evidence_level": reported_evidence_level,
         "runtime_verified": runtime_verified,
+        "acceptance_verified": acceptance_verified,
+        "evidence_contract": args.evidence_contract,
         "coverage": args.coverage,
         "coverage_summary": coverage_summary,
         "scope_disclaimer": scope_disclaimer,

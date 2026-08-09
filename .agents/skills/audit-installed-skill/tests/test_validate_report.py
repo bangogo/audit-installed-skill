@@ -101,6 +101,48 @@ def capability_contract(
 
 
 class ReportContractTests(unittest.TestCase):
+    def test_evidence_attempt_accepts_positive_integers_and_rejects_bad_values(self) -> None:
+        self.assertEqual(2, VALIDATOR.evidence_attempt({"attempt": "2"}))
+        self.assertEqual(0, VALIDATOR.evidence_attempt({"attempt": "bad"}))
+        self.assertEqual(0, VALIDATOR.evidence_attempt({"attempt": 0}))
+        self.assertEqual(0, VALIDATOR.evidence_attempt({"attempt": 1.9}))
+        self.assertEqual(0, VALIDATOR.evidence_attempt({"attempt": True}))
+
+    def test_live_acceptance_rejects_symlinked_or_outside_artifacts(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            safe = base / "safe"
+            safe.mkdir()
+            outside = base / "outside.md"
+            outside.write_text("# Outside\n", encoding="utf-8")
+            linked = safe / "report.md"
+            linked.symlink_to(outside)
+            evidence = safe / "accepted.jsonl"
+            issues = VALIDATOR.validate_live_acceptance({
+                "process_status": "completed",
+                "artifact_paths": [str(linked)],
+                "acceptance": {
+                    "method": "review", "invocation_observed": True,
+                    "semantic_result_accepted": True, "artifact_result_accepted": True,
+                    "accepted_artifact_paths": [str(linked)],
+                },
+            }, surface_id="skill:single-skill", evidence_path=evidence)
+
+            regular = safe / "regular.md"
+            regular.write_text("# Reviewed\n", encoding="utf-8")
+            blocked_issues = VALIDATOR.validate_live_acceptance({
+                "process_status": "completed", "transcript_blocker": "blocked_transcript_symlink",
+                "artifact_paths": [str(regular)],
+                "acceptance": {
+                    "method": "review", "invocation_observed": True,
+                    "semantic_result_accepted": True, "artifact_result_accepted": True,
+                    "accepted_artifact_paths": [str(regular)],
+                },
+            }, surface_id="skill:single-skill", evidence_path=evidence)
+
+        self.assertTrue(any(item.code == "unaccepted-live-pass" for item in issues))
+        self.assertTrue(any("blocked transcript" in item.message for item in blocked_issues))
+
     def test_complete_contracts_pass(self) -> None:
         self.assertEqual([], VALIDATOR.validate_text(manual(), "manual"))
         self.assertEqual([], VALIDATOR.validate_text(principles(), "principles"))
@@ -384,6 +426,140 @@ class ReportContractTests(unittest.TestCase):
         self.assertEqual({"live_pass": 1}, summary["status_counts"])
         self.assertEqual({"local_runtime": 1}, summary["evidence_level_counts"])
         self.assertEqual("local_runtime", summary["highest_evidence_level"])
+
+    def test_accepted_evidence_contract_requires_explicit_acceptance_for_live_pass(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "single-skill"
+            reports = base / "reports"
+            evidence = base / "results.jsonl"
+            contracts = base / "capability-contracts.jsonl"
+            target.mkdir()
+            reports.mkdir()
+            (target / "SKILL.md").write_text(
+                "---\nname: single-skill\ndescription: Single.\n---\n\n# Single\n",
+                encoding="utf-8",
+            )
+            (reports / "01-使用手册.md").write_text(full_manual(), encoding="utf-8")
+            (reports / "02-工作原理.md").write_text(principles(), encoding="utf-8")
+            (reports / "03-边界与用例.md").write_text(full_boundary(), encoding="utf-8")
+            evidence.write_text(json.dumps({
+                "run_id": "run-1", "case_id": "C001",
+                "surface_id": "skill:single-skill", "logical_id": "single-skill",
+                "attempt": 1, "runtime": "codex", "source_path": "SKILL.md",
+                "route": "supported", "status": "live_pass", "process_status": "completed",
+                "test_depth": "e2e", "evidence_level": "local_runtime",
+                "actual_result": "Produced report.md", "artifact_paths": ["report.md"],
+            }) + "\n", encoding="utf-8")
+            contracts.write_text(json.dumps(capability_contract(), ensure_ascii=False) + "\n", encoding="utf-8")
+
+            issues = VALIDATOR.validate_package(
+                reports, target=target, coverage="full", evidence=evidence,
+                contracts=contracts, evidence_contract="accepted",
+            )
+
+        self.assertTrue(any(item.code == "unaccepted-live-pass" for item in issues))
+
+    def test_accepted_contract_uses_highest_attempt_and_validates_inventory_identity(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "single-skill"
+            reports = base / "reports"
+            evidence = base / "results.jsonl"
+            contracts = base / "capability-contracts.jsonl"
+            target.mkdir()
+            reports.mkdir()
+            (target / "SKILL.md").write_text(
+                "---\nname: single-skill\ndescription: Single.\n---\n\n# Single\n",
+                encoding="utf-8",
+            )
+            (reports / "01-使用手册.md").write_text(full_manual(), encoding="utf-8")
+            (reports / "02-工作原理.md").write_text(principles(), encoding="utf-8")
+            (reports / "03-边界与用例.md").write_text(full_boundary(), encoding="utf-8")
+            accepted = {
+                "run_id": "run-1", "case_id": "C001",
+                "surface_id": "skill:single-skill", "logical_id": "single-skill",
+                "attempt": 2, "runtime": "codex", "source_path": "SKILL.md",
+                "route": "supported", "status": "live_pass", "process_status": "completed",
+                "test_depth": "e2e", "evidence_level": "local_runtime",
+                "actual_result": "Produced and reviewed report.md", "artifact_paths": ["report.md"],
+                "acceptance": {
+                    "method": "fresh-context-review-v1",
+                    "invocation_observed": True,
+                    "semantic_result_accepted": True,
+                    "artifact_result_accepted": True,
+                    "accepted_artifact_paths": ["report.md"],
+                },
+            }
+            (base / "report.md").write_text("# Accepted report\n", encoding="utf-8")
+            older = dict(accepted)
+            older.update({"attempt": 1, "status": "failed", "process_status": "failed"})
+            older.pop("acceptance")
+            evidence.write_text(
+                json.dumps(accepted) + "\n" + json.dumps(older) + "\n",
+                encoding="utf-8",
+            )
+            contracts.write_text(json.dumps(capability_contract(), ensure_ascii=False) + "\n", encoding="utf-8")
+
+            issues, summary = VALIDATOR.evaluate_package(
+                reports, target=target, coverage="full", evidence=evidence,
+                contracts=contracts, evidence_contract="accepted",
+            )
+            evidence.write_text(
+                json.dumps(accepted) + "\n" + json.dumps(accepted) + "\n",
+                encoding="utf-8",
+            )
+            duplicate_issues = VALIDATOR.validate_package(
+                reports, target=target, coverage="full", evidence=evidence,
+                contracts=contracts, evidence_contract="accepted",
+            )
+
+        self.assertEqual([], issues)
+        self.assertEqual({"live_pass": 1}, summary["status_counts"])
+        self.assertTrue(summary["acceptance_verified"])
+        self.assertTrue(any(item.code == "duplicate-evidence-identity" for item in duplicate_issues))
+
+    def test_accepted_contract_rejects_unexpected_surface_and_inventory_mismatches(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "single-skill"
+            reports = base / "reports"
+            evidence = base / "results.jsonl"
+            contracts = base / "capability-contracts.jsonl"
+            target.mkdir()
+            reports.mkdir()
+            (target / "SKILL.md").write_text(
+                "---\nname: single-skill\ndescription: Single.\n---\n\n# Single\n",
+                encoding="utf-8",
+            )
+            (reports / "01-使用手册.md").write_text(full_manual(), encoding="utf-8")
+            (reports / "02-工作原理.md").write_text(principles(), encoding="utf-8")
+            (reports / "03-边界与用例.md").write_text(full_boundary(), encoding="utf-8")
+            evidence.write_text(json.dumps({
+                "run_id": "run-1", "case_id": "C001", "surface_id": "skill:unexpected",
+                "logical_id": "wrong", "attempt": 1, "runtime": "codex",
+                "source_path": "wrong.md", "route": "supported", "status": "failed",
+                "process_status": "failed", "test_depth": "e2e",
+                "evidence_level": "local_runtime", "actual_result": "Failed",
+                "artifact_paths": ["transcript.jsonl"],
+            }) + "\n", encoding="utf-8")
+            contracts.write_text(json.dumps(capability_contract(), ensure_ascii=False) + "\n", encoding="utf-8")
+
+            issues = VALIDATOR.validate_package(
+                reports, target=target, coverage="full", evidence=evidence,
+                contracts=contracts, evidence_contract="accepted",
+            )
+            legacy_issues = VALIDATOR.validate_package(
+                reports, target=target, coverage="full", evidence=evidence,
+                contracts=contracts, evidence_contract="legacy",
+            )
+
+        codes = {item.code for item in issues}
+        self.assertIn("unexpected-evidence-surface", codes)
+        self.assertIn("missing-evidence-record", codes)
+        self.assertNotIn(
+            "unexpected-evidence-surface", {item.code for item in legacy_issues}
+        )
 
     def test_full_package_requires_capability_contracts(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

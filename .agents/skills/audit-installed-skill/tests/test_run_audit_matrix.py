@@ -53,6 +53,14 @@ class AuditMatrixRunnerTests(unittest.TestCase):
         )
         command = RUNNER.build_command(case, allow_public_web=True)
         self.assertLess(command.index(case.prompt), command.index("--tools"))
+        self.assertIn("Bash", command[command.index("--tools") + 1].split(","))
+        self.assertIn("--allowedTools", command)
+        allowed = command[command.index("--allowedTools") + 1]
+        self.assertNotIn("Bash(", allowed)
+        self.assertIn("WebSearch", allowed)
+        self.assertIn("dontAsk", command)
+        self.assertNotIn("bypassPermissions", command)
+        self.assertNotIn("--allow-dangerously-skip-permissions", command)
 
     def test_case_matrix_rejects_arbitrary_command_fields(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -117,7 +125,8 @@ class AuditMatrixRunnerTests(unittest.TestCase):
 
         self.assertEqual(2, len(lines))
         self.assertEqual("run-1", lines[-1]["run_id"])
-        self.assertEqual("live_pass", record["status"])
+        self.assertEqual("live_conditional", record["status"])
+        self.assertEqual("completed", record["process_status"])
         self.assertEqual("e2e", record["test_depth"])
         self.assertEqual("live_external", record["evidence_level"])
         self.assertIn("done", record["actual_result"])
@@ -154,8 +163,68 @@ class AuditMatrixRunnerTests(unittest.TestCase):
                 )
 
         self.assertEqual("failed", record["status"])
+        self.assertEqual("failed", record["process_status"])
         self.assertNotEqual("not_run", record["status"])
         self.assertIn("runtime failed", record["actual_result"])
+
+    def test_timeout_is_a_blocked_runtime_attempt_not_a_failed_result(self) -> None:
+        case = RUNNER.AuditCase(
+            case_id="T003",
+            surface_id="skill:alpha",
+            logical_id="alpha",
+            runtime="codex",
+            prompt="Use alpha.",
+            route="supported",
+            test_depth="smoke",
+            source_path=".agents/skills/alpha/SKILL.md",
+        )
+        timeout = subprocess.TimeoutExpired(
+            cmd=["codex"], timeout=30, output="partial output", stderr=""
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(RUNNER.subprocess, "run", side_effect=timeout):
+                record = RUNNER.run_case(
+                    case,
+                    workspace=root / "workspace",
+                    results_path=root / "results.jsonl",
+                    run_id="run-3",
+                    timeout_seconds=30,
+                    allow_public_web=False,
+                )
+
+        self.assertEqual("blocked", record["status"])
+        self.assertEqual("timed_out", record["process_status"])
+        self.assertTrue(record["timed_out"])
+
+    def test_relative_workspace_produces_absolute_evidence_paths(self) -> None:
+        case = RUNNER.AuditCase(
+            case_id="T004", surface_id="skill:alpha", logical_id="alpha",
+            runtime="codex", prompt="Use alpha.", route="supported",
+            test_depth="smoke", source_path="SKILL.md",
+        )
+        with tempfile.TemporaryDirectory(dir=Path.cwd()) as directory:
+            root = Path(directory)
+            relative = root.relative_to(Path.cwd())
+            completed = subprocess.CompletedProcess(
+                args=["codex"], returncode=0, stdout="done", stderr=""
+            )
+            with patch.object(RUNNER.subprocess, "run", return_value=completed):
+                record = RUNNER.run_case(
+                    case, workspace=relative / "workspace",
+                    results_path=relative / "results.jsonl", run_id="run-4",
+                    timeout_seconds=30, allow_public_web=False,
+                )
+        self.assertTrue(all(Path(value).is_absolute() for value in record["artifact_paths"]))
+
+    def test_matrix_exit_code_is_nonzero_when_any_process_is_blocked(self) -> None:
+        self.assertEqual(1, RUNNER.matrix_exit_code([]))
+        self.assertEqual(0, RUNNER.matrix_exit_code([
+            {"process_status": "completed"}, {"process_status": "completed"},
+        ]))
+        self.assertEqual(1, RUNNER.matrix_exit_code([
+            {"process_status": "completed"}, {"process_status": "timed_out"},
+        ]))
 
 
 if __name__ == "__main__":

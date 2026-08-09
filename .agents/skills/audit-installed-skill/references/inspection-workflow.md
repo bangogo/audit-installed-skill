@@ -8,10 +8,10 @@
 
 ## 2. 建立有边界的静态清单
 
-要求 Python 3 和 PyYAML。缺少 PyYAML 时停止并报告阻塞，禁止自动安装或回退到宽松解析。从本 Skill 根目录运行：
+要求 Python 3 和 PyYAML。缺少 PyYAML 时停止并报告阻塞，禁止自动安装或回退到宽松解析。先把包含 `SKILL.md` 的目录解析为 `<skill-root>`，不要依赖调用时的当前目录：
 
 ```bash
-python3 scripts/inspect_skill.py /absolute/path/to/target --format json
+python3 <skill-root>/scripts/inspect_skill.py /absolute/path/to/target --format json
 ```
 
 | 退出码 | 含义 |
@@ -92,7 +92,9 @@ generic 工具名不能证明模型型号。MCP/connector 需分开工具注册�
 python3 scripts/run_audit_matrix.py --cases <cases.csv> --workspace <isolated-dir> --results <results.jsonl> --allow-public-web
 ```
 
-案例只能包含 ID、surface、logical、runtime、prompt、route 和 test_depth；不得携带 shell command。脚本只使用固定 Codex/Claude 命令模板、单案例超时和追加式 JSONL。进程退出成功只证明入口已执行；语义与产物仍需按合同验收。
+案例只能包含 ID、surface、logical、runtime、prompt、route 和 test_depth；不得携带 shell command。脚本只使用固定 Codex/Claude 命令模板、单案例超时和追加式 JSONL。进程退出成功只证明入口已执行；运行器只写 `process_status=completed` 和保守的 `status=live_conditional`，不得直接写成 `live_pass`。语义与产物仍需按[证据验收合同](evidence-acceptance.md)复核。
+
+Claude 非交互运行默认使用 `dontAsk`，且不会自动允许 Bash；本机或组织策略拒绝检查器时记录 `blocked`。需要执行脚本时，由用户在交互式 Claude Code 会话中逐项批准，或由外部受控沙箱单独编排；通用运行器不得绕过全部权限。
 
 ## 7. 来源与许可
 
