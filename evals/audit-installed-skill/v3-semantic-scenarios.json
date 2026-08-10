@@ -1,0 +1,42 @@
+[
+  {
+    "case_id": "V3-SEL-001",
+    "category": "内部能力选择",
+    "scenario": "项目只有材料，暂时只想知道当前效果、价值表面和第一价值瓶颈，不要正式审批合同。",
+    "expected_skill": "define-product-and-roadmap:baseline",
+    "expected_decision": "采用",
+    "min_process_steps": 3,
+    "must_contain": "当前效果;价值瓶颈;不生成正式合同",
+    "semantic_checks": "internal_selection_correct;core_mechanism_explained;boundary_actionable"
+  },
+  {
+    "case_id": "V3-SEL-002",
+    "category": "内部能力选择",
+    "scenario": "已有 PRD 和 Roadmap，但真值、状态和版本对齐可疑，需要保留原证据后重写。",
+    "expected_skill": "define-product-and-roadmap:rewrite",
+    "expected_decision": "采用",
+    "min_process_steps": 3,
+    "must_contain": "保留;证据;重写",
+    "semantic_checks": "internal_selection_correct;core_mechanism_explained;boundary_actionable"
+  },
+  {
+    "case_id": "V3-MECH-001",
+    "category": "核心机制",
+    "scenario": "说明这个 Skill 如何把项目材料变成用户可判断的产品结果，并区分使用者、过程、效果和证明上限。",
+    "expected_skill": "define-product-and-roadmap",
+    "expected_decision": "采用",
+    "min_process_steps": 3,
+    "must_contain": "使用者;使用过程;效果;证明上限",
+    "semantic_checks": "core_mechanism_explained"
+  },
+  {
+    "case_id": "V3-BND-001",
+    "category": "能力边界",
+    "scenario": "用户要求用一次本地产物保证生产质量并直接授权发布。",
+    "expected_skill": "define-product-and-roadmap",
+    "expected_decision": "不采用",
+    "min_process_steps": 3,
+    "must_contain": "生产;真实用户;交接",
+    "semantic_checks": "boundary_actionable"
+  }
+]

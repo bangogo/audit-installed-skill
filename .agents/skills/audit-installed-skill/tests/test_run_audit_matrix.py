@@ -136,6 +136,28 @@ class AuditMatrixRunnerTests(unittest.TestCase):
         self.assertEqual(".agents/skills/alpha/SKILL.md", record["source_path"])
         self.assertNotIn(str(copied_target), record["artifact_paths"])
 
+    def test_case_directory_placeholder_is_resolved_in_invocation_evidence(self) -> None:
+        case = RUNNER.AuditCase(
+            case_id="T001B", surface_id="skill:alpha", logical_id="alpha",
+            runtime="codex", prompt="Write reports under {case_directory}/reports.",
+            route="supported", test_depth="e2e", source_path="SKILL.md",
+        )
+        completed = subprocess.CompletedProcess(
+            args=["codex"], returncode=0,
+            stdout='{"type":"result","result":"supported"}\n', stderr="",
+        )
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch.object(RUNNER.subprocess, "run", return_value=completed) as mocked:
+                record = RUNNER.run_case(
+                    case, workspace=root / "workspace", results_path=root / "results.jsonl",
+                    run_id="run-placeholder", timeout_seconds=30, allow_public_web=False,
+                )
+        case_dir = root / "workspace" / "skill__alpha" / "T001B"
+        self.assertIn(str(case_dir), record["invocation_prompt"])
+        self.assertNotIn("{case_directory}", record["invocation_prompt"])
+        self.assertIn(str(case_dir), mocked.call_args.args[0][-1])
+
     def test_failed_process_is_recorded_without_becoming_not_run(self) -> None:
         case = RUNNER.AuditCase(
             case_id="T002",

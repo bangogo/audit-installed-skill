@@ -100,6 +100,124 @@ def capability_contract(
     }
 
 
+def v3_capability_contract(source_path: str = "SKILL.md") -> dict[str, object]:
+    record = capability_contract(source_path=source_path)
+    record.update({
+        "contract_version": 3,
+        "internal_capabilities": [
+            {
+                "capability_id": "single-skill:mode-a",
+                "display_name": "模式 A",
+                "user_goal": "完成第一类审计工作",
+                "when_to_use": "输入已经准备好且需要第一类结果",
+                "input_state": "有明确目标和最小证据",
+                "concrete_work": "读取证据并完成第一类判断",
+                "execution": "按证据、判断、交付顺序执行",
+                "output": "第一类审计产物",
+                "cost_or_condition": "需要目标目录可读",
+                "stop_boundary": "缺少关键证据时暂停并交接",
+                "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+            },
+            {
+                "capability_id": "single-skill:mode-b",
+                "display_name": "模式 B",
+                "user_goal": "完成第二类审计工作",
+                "when_to_use": "输入成熟且需要第二类结果",
+                "input_state": "有完整目标和可验收证据",
+                "concrete_work": "读取证据并完成第二类判断",
+                "execution": "按证据、分析、交付顺序执行",
+                "output": "第二类审计产物",
+                "cost_or_condition": "需要额外复核时间",
+                "stop_boundary": "无法证明效果时切换到人工复核",
+                "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+            },
+        ],
+        "confusion_groups": [{
+            "group_id": "same-goal",
+            "shared_goal": "形成审计结论",
+            "capability_ids": ["single-skill:mode-a", "single-skill:mode-b"],
+        }],
+        "core_mechanism": {
+            "essence": "把目标证据转换成可选择、可验收的审计判断",
+            "user_perspective": "使用者获得一条明确的审计路线和可见结论",
+            "usage_perspective": "先冻结目标，再读取证据，经过判断分叉后形成交付",
+            "effect_perspective": "用户可以依据产物选择下一步并知道证据缺口",
+            "transformation_chain": ["冻结目标", "读取证据", "形成判断", "交付并验收"],
+            "proof_ceiling": "只证明本次目标和样本，不证明所有项目的真实效果",
+            "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+        },
+        "scenario_boundaries": [
+            {
+                "boundary_id": "B-SUP",
+                "capability_id": "single-skill:mode-a",
+                "scenario": "目标和证据齐全时完成模式 A",
+                "route": "supported",
+                "can_deliver": "可直接产出模式 A 的审计结果",
+                "cannot_claim_or_replace": "不能把本次结果升级成生产证明",
+                "required_condition_or_evidence": "目标目录和来源文件可读",
+                "stop_or_handoff": "缺证据时进入条件路线",
+                "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+            },
+            {
+                "boundary_id": "B-COND",
+                "capability_id": "single-skill:mode-b",
+                "scenario": "关键输入缺失但用户希望继续",
+                "route": "conditional",
+                "can_deliver": "可以列出缺口、假设和下一项复核",
+                "cannot_claim_or_replace": "不能在缺少关键输入时给出确定结论",
+                "required_condition_or_evidence": "用户补充会改变方向的输入",
+                "stop_or_handoff": "补充输入后重跑条件分支",
+                "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+            },
+            {
+                "boundary_id": "B-UNSUP",
+                "capability_id": "single-skill:mode-a",
+                "scenario": "用户要求保证生产结果",
+                "route": "unsupported",
+                "can_deliver": "只能说明当前证据上限",
+                "cannot_claim_or_replace": "不能把本次结果升级成生产证明",
+                "required_condition_or_evidence": "需要独立生产和真实用户证据",
+                "stop_or_handoff": "交接给生产监控和真实用户研究",
+                "source_refs": [{"path": source_path, "line_start": 1, "line_end": 1}],
+            },
+        ],
+    })
+    return record
+
+
+def v3_reports(*, external_similar: bool = False, duplicate_core: bool = False, generic_cannot: bool = False) -> tuple[str, str, str]:
+    similar_second = "外部翻译任务" if external_similar else "模式 B"
+    core_user = "使用者获得一条明确的审计路线和可见结论"
+    core_usage = core_user if duplicate_core else "先冻结目标，再读取证据，经过判断分叉后形成交付"
+    cannot = "翻译不是本 Skill 能力" if generic_cannot else "不能把本次结果升级成生产证明"
+    manual_text = f"""# 使用手册
+## 相似能力怎么选
+| 共同目标 | 内部能力 | 它具体做什么 | 输入状态 | 执行方式 | 主要产物 | 使用条件/代价 | 停止边界 | 什么时候选 |
+|---|---|---|---|---|---|---|---|---|
+| 形成审计结论 | 模式 A | 读取证据并完成第一类判断 | 有明确目标和最小证据 | 按证据、判断、交付顺序执行 | 第一类审计产物 | 需要目标目录可读 | 缺少关键证据时暂停并交接 | 需要第一类结果 |
+| 形成审计结论 | {similar_second} | 读取证据并完成第二类判断 | 输入成熟且需要第二类结果 | 按证据、分析、交付顺序执行 | 第二类审计产物 | 需要额外复核时间 | 无法证明效果时切换到人工复核 | 需要第二类结果 |
+"""
+    principles_text = f"""# 工作原理
+## 核心工作原理
+| 逻辑能力 | 核心本质 | 使用者视角 | 使用过程视角 | 效果视角 | 证明上限 | 来源 |
+|---|---|---|---|---|---|---|
+| single-skill | 把目标证据转换成可选择、可验收的审计判断 | {core_user} | {core_usage} | 用户可以依据产物选择下一步并知道证据缺口 | 只证明本次目标和样本，不证明所有项目的真实效果 | SKILL.md:1-1 |
+"""
+    boundary_text = f"""# 边界与用例
+## 能力边界
+| 边界ID | 内部能力 | 场景 | route | 可交付 | 不能声称或替代 | 条件或证据 | 停止或交接 | 来源 |
+|---|---|---|---|---|---|---|---|---|
+| B-SUP | 模式 A | 目标和证据齐全时完成模式 A | supported | 可直接产出模式 A 的审计结果 | 不能把本次结果升级成生产证明 | 目标目录和来源文件可读 | 缺证据时进入条件路线 | SKILL.md:1-1 |
+| B-COND | 模式 B | 关键输入缺失但用户希望继续 | conditional | 可以列出缺口、假设和下一项复核 | 不能在缺少关键输入时给出确定结论 | 用户补充会改变方向的输入 | 补充输入后重跑条件分支 | SKILL.md:1-1 |
+| B-UNSUP | 模式 A | 用户要求保证生产结果 | unsupported | 只能说明当前证据上限 | 不能把本次结果升级成生产证明 | 需要独立生产和真实用户证据 | 交接给生产监控和真实用户研究 | SKILL.md:1-1 |
+## 不能做
+| 边界ID | 内部能力 | 不能做 | 原因或风险 | 合法替代路线 | 来源 |
+|---|---|---|---|---|---|
+| B-UNSUP | 模式 A | {cannot} | 证据等级不足会造成过度承诺 | 交接给生产监控和真实用户研究 | SKILL.md:1-1 |
+"""
+    return manual_text, principles_text, boundary_text
+
+
 class ReportContractTests(unittest.TestCase):
     def test_evidence_attempt_accepts_positive_integers_and_rejects_bad_values(self) -> None:
         self.assertEqual(2, VALIDATOR.evidence_attempt({"attempt": "2"}))
@@ -692,6 +810,54 @@ class ReportContractTests(unittest.TestCase):
             )
 
         self.assertTrue(any(item.code == "human-status-mismatch" for item in issues))
+
+    def test_v3_contract_requires_internal_mechanism_and_scenario_fields(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "target"
+            target.mkdir()
+            (target / "SKILL.md").write_text("one\n", encoding="utf-8")
+            record = v3_capability_contract()
+            del record["core_mechanism"]
+            contracts = base / "contracts.jsonl"
+            contracts.write_text(json.dumps(record, ensure_ascii=False) + "\n", encoding="utf-8")
+            _, issues = VALIDATOR.load_capability_contracts(contracts, target=target, require_adjacent=False, contract_version=3)
+        self.assertTrue(any(item.code == "invalid-capability-contract" for item in issues))
+
+    def test_report_contract_version_rejects_v2_v3_mixture(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            base = Path(directory)
+            target = base / "target"
+            target.mkdir()
+            (target / "SKILL.md").write_text("one\n", encoding="utf-8")
+            v2 = capability_contract("v2-skill", "V2", "SKILL.md")
+            v3 = v3_capability_contract()
+            contracts = base / "contracts.jsonl"
+            contracts.write_text(
+                "\n".join(json.dumps(item, ensure_ascii=False) for item in (v2, v3)) + "\n",
+                encoding="utf-8",
+            )
+            resolved, issues = VALIDATOR.resolve_report_contract_version("auto", contracts)
+        self.assertEqual(2, resolved)
+        self.assertTrue(any(item.code == "mixed-capability-contract-version" for item in issues))
+
+    def test_v3_report_rejects_external_similar_option(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, content in zip(("01-使用手册.md", "02-工作原理.md", "03-边界与用例.md"), v3_reports(external_similar=True)):
+                (root / name).write_text(content, encoding="utf-8")
+            issues = VALIDATOR.validate_v3_reports(root, {"single-skill": v3_capability_contract()}, {"single-skill"})
+        self.assertTrue(any(item.code == "external-option-in-internal-comparison" for item in issues))
+
+    def test_v3_report_rejects_duplicate_core_and_generic_cannot_do(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, content in zip(("01-使用手册.md", "02-工作原理.md", "03-边界与用例.md"), v3_reports(duplicate_core=True, generic_cannot=True)):
+                (root / name).write_text(content, encoding="utf-8")
+            issues = VALIDATOR.validate_v3_reports(root, {"single-skill": v3_capability_contract()}, {"single-skill"})
+        codes = {item.code for item in issues}
+        self.assertIn("duplicate-core-perspectives", codes)
+        self.assertIn("unmoored-cannot-do", codes)
 
 
 def principles() -> str:

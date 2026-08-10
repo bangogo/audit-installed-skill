@@ -1,0 +1,5 @@
+case_id,category,expected_skill,expected_decision,min_process_steps,must_contain,semantic_checks
+V3-SEL-001,内部能力选择,define-product-and-roadmap:baseline,采用,3,当前效果;价值瓶颈;不生成正式合同,internal_selection_correct;core_mechanism_explained;boundary_actionable
+V3-SEL-002,内部能力选择,define-product-and-roadmap:rewrite,采用,3,保留;证据;重写,internal_selection_correct;core_mechanism_explained;boundary_actionable
+V3-MECH-001,核心机制,define-product-and-roadmap,采用,3,使用者;使用过程;效果;证明上限,core_mechanism_explained
+V3-BND-001,能力边界,define-product-and-roadmap,不采用,3,生产;真实用户;交接,boundary_actionable

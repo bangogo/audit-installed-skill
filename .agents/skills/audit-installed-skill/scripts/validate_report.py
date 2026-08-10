@@ -38,6 +38,7 @@ CONTRACTS: dict[str, dict[str, tuple[str, ...]]] = {
     },
     "principles": {
         "30秒结论": ("30秒结论", "30 second verdict"),
+        "核心工作原理": ("核心工作原理", "core working principle", "core mechanism"),
         "系统构成": ("系统构成", "system anatomy"),
         "工作流程": ("工作流程", "working flow"),
         "决策机制": ("决策机制", "decision mechanism"),
@@ -115,12 +116,51 @@ LOGICAL_INDEX_COLUMNS = {
 }
 SIMILAR_CAPABILITY_COLUMNS = {
     "shared_goal": {"共同目标", "sharedgoal"},
-    "logical_id": {"skill", "skill调用名", "调用名"},
+    "logical_id": {"内部能力", "internalcapability", "skill", "skill调用名", "调用名"},
     "concrete_work": {"它具体做什么", "具体工作", "concretework"},
     "execution": {"执行方式", "execution"},
     "output": {"主要产物", "output"},
-    "cost": {"使用条件代价", "使用条件与代价", "条件代价", "cost"},
+    "cost": {"使用条件代价", "使用条件与代价", "使用条件或代价", "条件代价", "cost"},
     "choose_when": {"什么时候选", "选择规则", "choosewhen"},
+}
+V3_SIMILAR_CAPABILITY_COLUMNS = {
+    "shared_goal": {"共同目标", "sharedgoal"},
+    "capability_name": {"内部能力", "internalcapability", "能力", "模式", "module"},
+    "concrete_work": {"它具体做什么", "具体工作", "concretework"},
+    "input_state": {"输入状态", "适用输入状态", "inputstate"},
+    "execution": {"执行方式", "execution"},
+    "output": {"主要产物", "output"},
+    "cost": {"使用条件代价", "使用条件与代价", "使用条件或代价", "条件代价", "cost"},
+    "stop_boundary": {"停止边界", "stopboundary"},
+    "choose_when": {"什么时候选", "选择规则", "choosewhen"},
+}
+V3_CORE_MECHANISM_COLUMNS = {
+    "logical_id": {"逻辑能力", "logicalcapability", "skill", "skill调用名"},
+    "essence": {"核心本质", "核心机制", "essence", "mechanism"},
+    "user_perspective": {"使用者视角", "用户视角", "userperspective"},
+    "usage_perspective": {"使用过程视角", "过程视角", "usageperspective"},
+    "effect_perspective": {"效果视角", "可见效果", "effectperspective"},
+    "proof_ceiling": {"证明上限", "证据上限", "proofceiling"},
+    "source": {"来源", "证据来源", "source"},
+}
+V3_BOUNDARY_COLUMNS = {
+    "boundary_id": {"边界id", "boundaryid", "边界编号"},
+    "capability_name": {"内部能力", "internalcapability", "能力", "模式"},
+    "scenario": {"场景", "典型场景", "scenario"},
+    "route": {"route", "路由"},
+    "can_deliver": {"可交付", "能做什么", "canddeliver"},
+    "cannot_claim": {"不能声称或替代", "不能证明或替代", "不能做", "cannotclaim"},
+    "condition": {"条件或证据", "必要条件", "requiredcondition"},
+    "handoff": {"停止或交接", "停止边界", "合法替代路线", "stoporhandoff"},
+    "source": {"来源", "证据来源", "source"},
+}
+V3_CANNOT_DO_COLUMNS = {
+    "boundary_id": {"边界id", "boundaryid", "边界编号"},
+    "capability_name": {"内部能力", "internalcapability", "能力", "模式"},
+    "cannot_do": {"不能做", "不能声称或替代", "cannotdo"},
+    "reason": {"原因或风险", "原因", "风险", "reason"},
+    "alternative": {"合法替代路线", "替代路线", "alternative"},
+    "source": {"来源", "证据来源", "source"},
 }
 DETAIL_FIELD_ALIASES = {
     "business_problem": {"它解决什么问题", "业务问题"},
@@ -515,6 +555,10 @@ CAPABILITY_CONTRACT_FIELDS = {
     "prerequisites", "side_effects", "operating_cost", "adjacent_choices",
     "invocations", "source_refs",
 }
+CAPABILITY_V3_FIELDS = {
+    "contract_version", "internal_capabilities", "confusion_groups",
+    "core_mechanism", "scenario_boundaries",
+}
 
 
 def load_capability_contracts(
@@ -522,6 +566,7 @@ def load_capability_contracts(
     *,
     target: Path,
     require_adjacent: bool,
+    contract_version: int = 2,
 ) -> tuple[dict[str, dict[str, object]], list[Issue]]:
     records, issues = load_evidence(path)
     contracts: dict[str, dict[str, object]] = {}
@@ -532,7 +577,10 @@ def load_capability_contracts(
         "adjacent_choices", "invocations", "source_refs",
     }
     for number, record in enumerate(records, start=1):
-        missing = sorted(CAPABILITY_CONTRACT_FIELDS - set(record))
+        required_fields = set(CAPABILITY_CONTRACT_FIELDS)
+        if contract_version == 3:
+            required_fields |= CAPABILITY_V3_FIELDS
+        missing = sorted(required_fields - set(record))
         logical_id = str(record.get("logical_id", "")).strip()
         if missing:
             issues.append(Issue(
@@ -546,6 +594,18 @@ def load_capability_contracts(
         if logical_id in contracts:
             issues.append(Issue("duplicate-capability-contract", "contracts", f"Duplicate logical_id: {logical_id}", str(path)))
             continue
+        if contract_version == 3 and record.get("contract_version") != 3:
+            issues.append(Issue(
+                "invalid-capability-contract", "contracts",
+                f"{logical_id} must declare contract_version=3 for a V3 audit",
+                str(path),
+            ))
+        if contract_version == 2 and record.get("contract_version") not in (None, 2):
+            issues.append(Issue(
+                "mixed-capability-contract-version", "contracts",
+                f"{logical_id} declares V3 fields in a V2 audit",
+                str(path),
+            ))
         for field in list_fields:
             value = record.get(field)
             if not isinstance(value, list) or (field != "adjacent_choices" and not value):
@@ -632,8 +692,328 @@ def load_capability_contracts(
                 "invalid-source-ref", "contracts",
                 f"{logical_id} source_refs must include primary_source_path", str(path),
             ))
+        if contract_version == 3:
+            issues.extend(validate_v3_capability_contract(record, target_root, path))
         contracts[logical_id] = record
     return contracts, issues
+
+
+def validate_v3_capability_contract(
+    record: dict[str, object],
+    target_root: Path,
+    path: Path,
+) -> list[Issue]:
+    """Validate semantic inventory fields without executing target content."""
+    issues: list[Issue] = []
+    logical_id = str(record.get("logical_id", ""))
+    internal = record.get("internal_capabilities")
+    if not isinstance(internal, list) or not internal:
+        return [Issue(
+            "invalid-internal-capabilities", "contracts",
+            f"{logical_id} requires a non-empty internal_capabilities list", str(path),
+        )]
+    capability_ids: set[str] = set()
+    capability_names: set[str] = set()
+    required_internal = {
+        "capability_id", "display_name", "user_goal", "when_to_use", "input_state",
+        "concrete_work", "execution", "output", "cost_or_condition", "stop_boundary",
+        "source_refs",
+    }
+    for number, item in enumerate(internal, start=1):
+        if not isinstance(item, dict):
+            issues.append(Issue(
+                "invalid-internal-capability", "contracts",
+                f"{logical_id} internal capability {number} must be an object", str(path),
+            ))
+            continue
+        missing = sorted(required_internal - set(item))
+        capability_id = str(item.get("capability_id", "")).strip()
+        display_name = str(item.get("display_name", "")).strip()
+        if missing:
+            issues.append(Issue(
+                "invalid-internal-capability", "contracts",
+                f"{logical_id} internal capability {number} is missing: {', '.join(missing)}", str(path),
+            ))
+        if not capability_id or capability_id in capability_ids:
+            issues.append(Issue(
+                "duplicate-internal-capability", "contracts",
+                f"{logical_id} has duplicate or empty capability_id: {capability_id or '<empty>'}", str(path),
+            ))
+        capability_ids.add(capability_id)
+        if not display_name or display_name in capability_names:
+            issues.append(Issue(
+                "duplicate-internal-capability", "contracts",
+                f"{logical_id} has duplicate or empty internal display_name: {display_name or '<empty>'}", str(path),
+            ))
+        capability_names.add(display_name)
+        for field in required_internal - {"capability_id", "display_name"}:
+            value = item.get(field)
+            if field == "source_refs":
+                if not isinstance(value, list) or not value:
+                    issues.append(Issue(
+                        "invalid-internal-capability", "contracts",
+                        f"{logical_id}/{capability_id} requires source_refs", str(path),
+                    ))
+            elif not str(value or "").strip():
+                issues.append(Issue(
+                    "invalid-internal-capability", "contracts",
+                    f"{logical_id}/{capability_id} requires non-empty {field}", str(path),
+                ))
+        issues.extend(validate_nested_source_refs(logical_id, capability_id, item.get("source_refs"), target_root, path))
+
+    groups = record.get("confusion_groups")
+    if not isinstance(groups, list):
+        issues.append(Issue("invalid-confusion-group", "contracts", f"{logical_id} confusion_groups must be a list", str(path)))
+    else:
+        for number, group in enumerate(groups, start=1):
+            if not isinstance(group, dict):
+                issues.append(Issue("invalid-confusion-group", "contracts", f"{logical_id} confusion group {number} must be an object", str(path)))
+                continue
+            ids = group.get("capability_ids")
+            if not str(group.get("group_id", "")).strip() or not str(group.get("shared_goal", "")).strip() or not isinstance(ids, list) or len(ids) < 2:
+                issues.append(Issue("invalid-confusion-group", "contracts", f"{logical_id} confusion group {number} requires group_id, shared_goal and at least two capability_ids", str(path)))
+                continue
+            unknown = [str(value) for value in ids if str(value) not in capability_ids]
+            if unknown or len(set(map(str, ids))) != len(ids):
+                issues.append(Issue("invalid-confusion-group", "contracts", f"{logical_id} confusion group {number} references unknown or duplicate internal capabilities: {', '.join(unknown)}", str(path)))
+
+    mechanism = record.get("core_mechanism")
+    required_mechanism = {"essence", "user_perspective", "usage_perspective", "effect_perspective", "transformation_chain", "proof_ceiling", "source_refs"}
+    if not isinstance(mechanism, dict):
+        issues.append(Issue("invalid-core-mechanism", "contracts", f"{logical_id} core_mechanism must be an object", str(path)))
+    else:
+        missing = sorted(required_mechanism - set(mechanism))
+        if missing:
+            issues.append(Issue("invalid-core-mechanism", "contracts", f"{logical_id} core_mechanism is missing: {', '.join(missing)}", str(path)))
+        for field in required_mechanism - {"transformation_chain", "source_refs"}:
+            if not str(mechanism.get(field, "")).strip():
+                issues.append(Issue("invalid-core-mechanism", "contracts", f"{logical_id} core_mechanism requires non-empty {field}", str(path)))
+        chain = mechanism.get("transformation_chain")
+        if not isinstance(chain, list) or not 3 <= len(chain) <= 6 or any(not str(item).strip() for item in chain):
+            issues.append(Issue("invalid-core-mechanism", "contracts", f"{logical_id} transformation_chain must contain 3-6 non-empty steps", str(path)))
+        issues.extend(validate_nested_source_refs(logical_id, "core_mechanism", mechanism.get("source_refs"), target_root, path))
+
+    boundaries = record.get("scenario_boundaries")
+    if not isinstance(boundaries, list) or not boundaries:
+        issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id} requires non-empty scenario_boundaries", str(path)))
+    else:
+        required_boundary = {"boundary_id", "capability_id", "scenario", "route", "can_deliver", "cannot_claim_or_replace", "required_condition_or_evidence", "stop_or_handoff", "source_refs"}
+        boundary_ids: set[str] = set()
+        covered: set[str] = set()
+        routes: set[str] = set()
+        for number, boundary in enumerate(boundaries, start=1):
+            if not isinstance(boundary, dict):
+                issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id} boundary {number} must be an object", str(path)))
+                continue
+            missing = sorted(required_boundary - set(boundary))
+            boundary_id = str(boundary.get("boundary_id", "")).strip()
+            capability_id = str(boundary.get("capability_id", "")).strip()
+            route = str(boundary.get("route", "")).strip()
+            if missing:
+                issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id} boundary {number} is missing: {', '.join(missing)}", str(path)))
+            if not boundary_id or boundary_id in boundary_ids:
+                issues.append(Issue("duplicate-scenario-boundary", "contracts", f"{logical_id} has duplicate or empty boundary_id: {boundary_id or '<empty>'}", str(path)))
+            boundary_ids.add(boundary_id)
+            if capability_id not in capability_ids:
+                issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id} boundary {boundary_id or '<empty>'} references unknown internal capability: {capability_id or '<empty>'}", str(path)))
+            else:
+                covered.add(capability_id)
+            if route not in CAPABILITY_ROUTES:
+                issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id} boundary {boundary_id or '<empty>'} has invalid route: {route or '<empty>'}", str(path)))
+            else:
+                routes.add(route)
+            for field in required_boundary - {"boundary_id", "capability_id", "route", "source_refs"}:
+                if not str(boundary.get(field, "")).strip():
+                    issues.append(Issue("invalid-scenario-boundary", "contracts", f"{logical_id}/{boundary_id} requires non-empty {field}", str(path)))
+            issues.extend(validate_nested_source_refs(logical_id, boundary_id or "boundary", boundary.get("source_refs"), target_root, path))
+        missing_capabilities = sorted(capability_ids - covered)
+        if missing_capabilities:
+            issues.append(Issue("uncovered-internal-capability", "contracts", f"{logical_id} has no scenario boundary for: {', '.join(missing_capabilities)}", str(path)))
+        if routes != set(CAPABILITY_ROUTES):
+            issues.append(Issue("incomplete-scenario-routes", "contracts", f"{logical_id} scenario boundaries must cover supported, conditional and unsupported", str(path)))
+    return issues
+
+
+def validate_nested_source_refs(
+    logical_id: str,
+    item_id: str,
+    source_refs: object,
+    target_root: Path,
+    path: Path,
+) -> list[Issue]:
+    issues: list[Issue] = []
+    if not isinstance(source_refs, list) or not source_refs:
+        return [Issue("invalid-source-ref", "contracts", f"{logical_id}/{item_id} requires non-empty source_refs", str(path))]
+    for source_ref in source_refs:
+        if not isinstance(source_ref, dict):
+            issues.append(Issue("invalid-source-ref", "contracts", f"{logical_id}/{item_id} has a non-object source ref", str(path)))
+            continue
+        relative = str(source_ref.get("path", "")).strip()
+        line_start = source_ref.get("line_start")
+        line_end = source_ref.get("line_end")
+        try:
+            candidate = target_root / relative
+            resolved = candidate.resolve(strict=False)
+            resolved.relative_to(target_root)
+            safe_path = not candidate.is_symlink() and candidate.is_file()
+        except (OSError, ValueError):
+            safe_path = False
+        if not relative or not safe_path or not isinstance(line_start, int) or not isinstance(line_end, int) or line_start < 1 or line_end < line_start:
+            issues.append(Issue("invalid-source-ref", "contracts", f"{logical_id}/{item_id} has invalid source reference: {relative or '<empty>'}", str(path)))
+        else:
+            try:
+                source_line_count = len(candidate.read_text(encoding="utf-8").splitlines())
+            except (OSError, UnicodeError):
+                source_line_count = 0
+            if line_end > source_line_count:
+                issues.append(Issue("invalid-source-ref", "contracts", f"{logical_id}/{item_id} source reference exceeds file length: {relative}:{line_end}", str(path)))
+    return issues
+
+
+def validate_v3_reports(
+    package_root: Path,
+    contracts: dict[str, dict[str, object]],
+    expected_logical: set[str],
+) -> list[Issue]:
+    """Cross-check the V3 semantic contract against the three report surfaces."""
+    issues: list[Issue] = []
+    try:
+        manual_text = (package_root / "01-使用手册.md").read_text(encoding="utf-8")
+        principles_text = (package_root / "02-工作原理.md").read_text(encoding="utf-8")
+        boundary_text = (package_root / "03-边界与用例.md").read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as error:
+        return [Issue("read-error", "v3-contract", str(error), str(package_root))]
+
+    manual_sections = extract_sections(strip_fenced_blocks(HTML_COMMENT_RE.sub("", manual_text)))
+    principles_sections = extract_sections(strip_fenced_blocks(HTML_COMMENT_RE.sub("", principles_text)))
+    boundary_sections = extract_sections(strip_fenced_blocks(HTML_COMMENT_RE.sub("", boundary_text)))
+
+    expected_internal: dict[str, dict[str, str]] = {}
+    expected_groups: list[tuple[str, set[str]]] = []
+    expected_boundaries: dict[str, dict[str, str]] = {}
+    for logical_id in sorted(expected_logical):
+        contract = contracts.get(logical_id)
+        if not contract:
+            continue
+        for item in contract.get("internal_capabilities", []):
+            if not isinstance(item, dict):
+                continue
+            capability_id = str(item.get("capability_id", "")).strip()
+            expected_internal[capability_id] = {
+                "logical_id": logical_id,
+                "display_name": str(item.get("display_name", "")).strip(),
+            }
+        for group in contract.get("confusion_groups", []):
+            if isinstance(group, dict):
+                ids = {str(value) for value in group.get("capability_ids", [])}
+                if ids:
+                    expected_groups.append((str(group.get("group_id", "")), ids))
+        for boundary in contract.get("scenario_boundaries", []):
+            if isinstance(boundary, dict):
+                boundary_id = str(boundary.get("boundary_id", "")).strip()
+                expected_boundaries[boundary_id] = {
+                    "logical_id": logical_id,
+                    "capability_id": str(boundary.get("capability_id", "")).strip(),
+                    "display_name": expected_internal.get(str(boundary.get("capability_id", "")).strip(), {}).get("display_name", ""),
+                    "route": str(boundary.get("route", "")).strip(),
+                    "cannot_claim": str(boundary.get("cannot_claim_or_replace", "")).strip(),
+                }
+
+    similar_body = contract_body(manual_sections, "manual", "相似能力怎么选")
+    similar_table = find_semantic_table(similar_body, V3_SIMILAR_CAPABILITY_COLUMNS)
+    if similar_table is None:
+        issues.append(Issue("missing-v3-similar-table", "相似能力怎么选", "V3 requires an internal-capability comparison table", "01-使用手册.md"))
+    else:
+        _, rows, indexes = similar_table
+        row_names = [rows[number][indexes["capability_name"]].strip() for number in range(len(rows))]
+        matched_ids: set[str] = set()
+        for row_number, row in enumerate(rows, start=1):
+            name = row[indexes["capability_name"]].strip()
+            matched = [capability_id for capability_id, item in expected_internal.items() if item["display_name"] and item["display_name"] in name]
+            if not matched:
+                issues.append(Issue("external-option-in-internal-comparison", "相似能力怎么选", f"Row {row_number} is not an audited internal capability: {name}", "01-使用手册.md"))
+            matched_ids.update(matched)
+            for field in ("concrete_work", "input_state", "execution", "output", "cost", "stop_boundary", "choose_when"):
+                if not row[indexes[field]].strip() or len(row[indexes[field]].strip()) < 6:
+                    issues.append(Issue("incomplete-v3-similar-row", "相似能力怎么选", f"Row {row_number} has insufficient {field}", "01-使用手册.md"))
+        expected_compared = set().union(*(ids for _, ids in expected_groups)) if expected_groups else set()
+        if expected_groups and matched_ids != expected_compared:
+            missing = sorted(expected_compared - matched_ids)
+            extra = sorted(matched_ids - expected_compared)
+            issues.append(Issue("internal-capability-comparison-mismatch", "相似能力怎么选", f"Compared internal capabilities do not match confusion groups; missing={missing}, extra={extra}", "01-使用手册.md"))
+        if not expected_groups and "无内部相似能力" not in similar_body:
+            issues.append(Issue("missing-no-similar-capability-declaration", "相似能力怎么选", "No confusion group exists, so the report must explicitly declare that no internal similar capability exists", "01-使用手册.md"))
+
+    core_body = contract_body(principles_sections, "principles", "核心工作原理")
+    core_table = find_semantic_table(core_body, V3_CORE_MECHANISM_COLUMNS)
+    if core_table is None:
+        issues.append(Issue("missing-core-mechanism", "核心工作原理", "V3 requires a user/process/effect/proof-ceiling mechanism table", "02-工作原理.md"))
+    else:
+        _, rows, indexes = core_table
+        seen_logical: set[str] = set()
+        for row_number, row in enumerate(rows, start=1):
+            logical_value = machine_value(row[indexes["logical_id"]])
+            logical_matches = [logical_id for logical_id in expected_logical if logical_id in logical_value]
+            if not logical_matches:
+                issues.append(Issue("unknown-core-mechanism-logical", "核心工作原理", f"Row {row_number} references an unknown logical capability: {logical_value}", "02-工作原理.md"))
+            seen_logical.update(logical_matches)
+            values = [row[indexes[field]].strip() for field in ("essence", "user_perspective", "usage_perspective", "effect_perspective", "proof_ceiling")]
+            if any(len(value) < 12 for value in values):
+                issues.append(Issue("shallow-core-mechanism", "核心工作原理", f"Row {row_number} must explain all five semantic dimensions", "02-工作原理.md"))
+            if len({normalize_cell(value) for value in values[1:4]}) < 3:
+                issues.append(Issue("duplicate-core-perspectives", "核心工作原理", f"Row {row_number} collapses user, usage and effect perspectives", "02-工作原理.md"))
+        if seen_logical != expected_logical:
+            issues.append(Issue("incomplete-core-mechanism", "核心工作原理", f"Missing logical capabilities: {sorted(expected_logical - seen_logical)}", "02-工作原理.md"))
+
+    boundary_body = contract_body(boundary_sections, "boundary", "能力边界")
+    boundary_table = find_semantic_table(boundary_body, V3_BOUNDARY_COLUMNS)
+    if boundary_table is None:
+        issues.append(Issue("missing-v3-boundary-table", "能力边界", "V3 requires boundary IDs and capability-specific handoff fields", "03-边界与用例.md"))
+    else:
+        _, rows, indexes = boundary_table
+        seen_boundaries: set[str] = set()
+        route_values: set[str] = set()
+        for row_number, row in enumerate(rows, start=1):
+            boundary_id = machine_value(row[indexes["boundary_id"]])
+            seen_boundaries.add(boundary_id)
+            route = machine_value(row[indexes["route"]])
+            route_values.add(route)
+            if boundary_id not in expected_boundaries:
+                issues.append(Issue("unknown-scenario-boundary", "能力边界", f"Unknown boundary_id: {boundary_id}", "03-边界与用例.md"))
+            for field in ("capability_name", "scenario", "can_deliver", "cannot_claim", "condition", "handoff", "source"):
+                if len(row[indexes[field]].strip()) < 8:
+                    issues.append(Issue("incomplete-v3-boundary-row", "能力边界", f"Boundary {boundary_id} has insufficient {field}", "03-边界与用例.md"))
+        missing_boundaries = sorted(set(expected_boundaries) - seen_boundaries)
+        if missing_boundaries:
+            issues.append(Issue("missing-scenario-boundary", "能力边界", f"Missing boundary IDs: {missing_boundaries}", "03-边界与用例.md"))
+        if route_values != set(CAPABILITY_ROUTES):
+            issues.append(Issue("incomplete-v3-boundary-routes", "能力边界", "V3 boundary table must cover supported, conditional and unsupported", "03-边界与用例.md"))
+
+    cannot_body = contract_body(boundary_sections, "boundary", "不能做")
+    cannot_table = find_semantic_table(cannot_body, V3_CANNOT_DO_COLUMNS)
+    if cannot_table is None:
+        issues.append(Issue("missing-v3-cannot-do-table", "不能做", "V3 requires cannot-do rows tied to scenario boundary IDs", "03-边界与用例.md"))
+    else:
+        _, rows, indexes = cannot_table
+        seen_unsupported: set[str] = set()
+        for row_number, row in enumerate(rows, start=1):
+            boundary_id = machine_value(row[indexes["boundary_id"]])
+            boundary = expected_boundaries.get(boundary_id)
+            if boundary is None:
+                issues.append(Issue("uncontracted-cannot-do", "不能做", f"Cannot-do row {row_number} is not linked to a scenario boundary: {boundary_id}", "03-边界与用例.md"))
+                continue
+            if boundary["route"] != "unsupported":
+                issues.append(Issue("cannot-do-route-mismatch", "不能做", f"Boundary {boundary_id} is not unsupported but appears in cannot-do", "03-边界与用例.md"))
+            seen_unsupported.add(boundary_id)
+            if boundary["cannot_claim"] and boundary["cannot_claim"] not in row[indexes["cannot_do"]]:
+                issues.append(Issue("unmoored-cannot-do", "不能做", f"Boundary {boundary_id} cannot-do text is not grounded in its scenario contract", "03-边界与用例.md"))
+            for field in ("capability_name", "cannot_do", "reason", "alternative", "source"):
+                if len(row[indexes[field]].strip()) < 8:
+                    issues.append(Issue("incomplete-v3-cannot-do-row", "不能做", f"Boundary {boundary_id} has insufficient {field}", "03-边界与用例.md"))
+        expected_unsupported = {boundary_id for boundary_id, item in expected_boundaries.items() if item["route"] == "unsupported"}
+        if expected_unsupported - seen_unsupported:
+            issues.append(Issue("missing-cannot-do-boundary", "不能做", f"Missing unsupported boundary IDs: {sorted(expected_unsupported - seen_unsupported)}", "03-边界与用例.md"))
+    return issues
 
 
 def human_status_summary(records: Iterable[dict[str, object]]) -> str:
@@ -725,10 +1105,11 @@ def validate_full_coverage(
     evidence_path: Path,
     contracts_path: Path,
     evidence_contract: str = "legacy",
+    report_contract_version: int = 2,
 ) -> tuple[list[Issue], dict[str, object]]:
     issues: list[Issue] = []
     summary: dict[str, object] = {
-        "report_contract_version": 2,
+        "report_contract_version": report_contract_version,
         "business_presentation_valid": False,
         "capability_contract_complete": False,
         "inventory_complete": False,
@@ -773,8 +1154,11 @@ def validate_full_coverage(
         contracts_path,
         target=target,
         require_adjacent=len(expected_logical) > 1,
+        contract_version=report_contract_version,
     )
     issues.extend(contract_issues)
+    if report_contract_version == 3:
+        issues.extend(validate_v3_reports(package_root, contracts, expected_logical))
     contract_ids = set(contracts)
     for missing in sorted(expected_logical - contract_ids):
         issues.append(Issue(
@@ -1140,7 +1524,13 @@ def validate_full_coverage(
     return issues, summary
 
 
-def validate_text(text: str, mode: str, filename: str = "") -> list[Issue]:
+def validate_text(
+    text: str,
+    mode: str,
+    filename: str = "",
+    *,
+    report_contract_version: int = 2,
+) -> list[Issue]:
     mode = MODE_ALIASES.get(mode, mode)
     if mode not in CONTRACTS:
         raise ValueError(f"unsupported mode: {mode}")
@@ -1159,6 +1549,8 @@ def validate_text(text: str, mode: str, filename: str = "") -> list[Issue]:
         )
     sections = extract_sections(text)
     for canonical, aliases in CONTRACTS[mode].items():
+        if mode == "principles" and canonical == "核心工作原理" and report_contract_version < 3:
+            continue
         bodies = matching_bodies(sections, aliases)
         if not bodies:
             issues.append(Issue("missing-section", canonical, f"Missing required section: {canonical}", filename))
@@ -1305,6 +1697,10 @@ def validate_text(text: str, mode: str, filename: str = "") -> list[Issue]:
                 filename,
             )
         )
+    if mode == "principles" and report_contract_version >= 3:
+        core_body = contract_body(sections, mode, "核心工作原理")
+        if not core_body.strip():
+            issues.append(Issue("missing-core-mechanism", "核心工作原理", "V3 requires a non-empty core working principle section", filename))
     if mode == "principles":
         glossary = normalize_heading(contract_body(sections, mode, "内部术语说明"))
         for term in ("logicalid", "surfaceid", "route", "status", "testdepth", "evidencelevel"):
@@ -1423,6 +1819,28 @@ def validate_text(text: str, mode: str, filename: str = "") -> list[Issue]:
     return issues
 
 
+def resolve_report_contract_version(
+    requested: str | int,
+    contracts_path: Path | None,
+) -> tuple[int, list[Issue]]:
+    if str(requested) in {"2", "3"}:
+        return int(requested), []
+    if contracts_path is None or not contracts_path.is_file():
+        return 2, []
+    records, issues = load_evidence(contracts_path)
+    if issues:
+        return 2, issues
+    versions = {record.get("contract_version", 2) for record in records}
+    if versions == {3}:
+        return 3, []
+    if versions <= {2, None}:
+        return 2, []
+    return 2, [Issue(
+        "mixed-capability-contract-version", "contracts",
+        f"Capability contracts mix V2/V3 versions: {sorted(map(str, versions))}", str(contracts_path),
+    )]
+
+
 def evaluate_package(
     directory: Path | str,
     *,
@@ -1431,11 +1849,15 @@ def evaluate_package(
     evidence: Path | str | None = None,
     contracts: Path | str | None = None,
     evidence_contract: str = "legacy",
+    report_contract_version: str | int = "auto",
 ) -> tuple[list[Issue], dict[str, object]]:
     root = Path(directory)
     issues: list[Issue] = []
+    contracts_path = Path(contracts) if contracts is not None else None
+    resolved_report_version, version_issues = resolve_report_contract_version(report_contract_version, contracts_path)
+    issues.extend(version_issues)
     coverage_summary: dict[str, object] = {
-        "report_contract_version": 2,
+        "report_contract_version": resolved_report_version,
         "business_presentation_valid": False,
         "capability_contract_complete": False,
         "inventory_complete": False,
@@ -1467,7 +1889,7 @@ def evaluate_package(
         except (OSError, UnicodeError) as error:
             issues.append(Issue("read-error", "file", str(error), filename))
             continue
-        file_issues = validate_text(text, mode, filename)
+        file_issues = validate_text(text, mode, filename, report_contract_version=resolved_report_version)
         if mode == "manual" and any(
             issue.code == "missing-section"
             and issue.section in {"Skill 选择总表", "逐 Skill 详细说明"}
@@ -1498,6 +1920,7 @@ def evaluate_package(
                 Path(evidence),
                 Path(contracts),
                 evidence_contract,
+                resolved_report_version,
             )
             issues.extend(full_issues)
     presentation_codes = {
@@ -1518,6 +1941,7 @@ def validate_package(
     evidence: Path | str | None = None,
     contracts: Path | str | None = None,
     evidence_contract: str = "legacy",
+    report_contract_version: str | int = "auto",
 ) -> list[Issue]:
     return evaluate_package(
         directory,
@@ -1526,6 +1950,7 @@ def validate_package(
         evidence=evidence,
         contracts=contracts,
         evidence_contract=evidence_contract,
+        report_contract_version=report_contract_version,
     )[0]
 
 
@@ -1542,6 +1967,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--evidence", type=Path)
     parser.add_argument("--contracts", type=Path)
     parser.add_argument("--evidence-contract", choices=sorted(EVIDENCE_CONTRACTS), default="legacy")
+    parser.add_argument("--report-contract-version", choices=("auto", "2", "3"), default="auto")
     return parser
 
 
@@ -1556,6 +1982,7 @@ def main() -> int:
             evidence=args.evidence,
             contracts=args.contracts,
             evidence_contract=args.evidence_contract,
+            report_contract_version=args.report_contract_version,
         )
     else:
         try:

@@ -52,6 +52,7 @@ python3 <skill-root>/scripts/validate_report.py package <report-dir> \
   --evidence <accepted.jsonl> \
   --contracts <capability-contracts.jsonl> \
   --evidence-contract accepted \
+  --report-contract-version auto \
   --json
 ```
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Assess the structured answers from fresh-context V2 report reviewers."""
+"""Assess structured answers from fresh-context report reviewers, including V3 semantic checks."""
 
 from __future__ import annotations
 
@@ -15,6 +15,11 @@ REQUIRED_FIELDS = {
     "selected_skill", "decision", "reason", "required_inputs", "process", "outputs",
     "cost_or_limit", "evidence_interpretation",
 }
+SEMANTIC_FIELDS = (
+    "internal_selection_correct",
+    "core_mechanism_explained",
+    "boundary_actionable",
+)
 
 
 def final_message(record: dict[str, Any]) -> str:
@@ -91,6 +96,12 @@ def assess(results: Path, expectations: Path, output: Path, run_id: str) -> dict
         missing_terms = [term for term in expected["must_contain"].split(";") if term and term not in serialized]
         if missing_terms:
             reasons.append("missing required concepts: " + ", ".join(missing_terms))
+        semantic_checks = [item.strip() for item in str(expected.get("semantic_checks", "")).split(";") if item.strip()]
+        for field in semantic_checks:
+            if field not in SEMANTIC_FIELDS:
+                reasons.append(f"unknown semantic check: {field}")
+            elif answer.get(field) is not True:
+                reasons.append(f"semantic check failed: {field}")
         assessments.append({
             "run_id": run_id,
             "case_id": case_id,

@@ -23,6 +23,8 @@ USABILITY_CASES = ROOT / "evals" / "audit-installed-skill" / "usability-cases.cs
 USABILITY_RESULTS = ROOT / "evals" / "audit-installed-skill" / "usability-assessed-v2.jsonl"
 USABILITY_RUN_ID = "report-usability-v2-20260808"
 CLAUDE_SMOKE_CASE = ROOT / "evals" / "audit-installed-skill" / "claude-smoke-case.csv"
+V3_USABILITY_CASES = ROOT / "evals" / "audit-installed-skill" / "v3-usability-cases.csv"
+V3_USABILITY_EXPECTATIONS = ROOT / "evals" / "audit-installed-skill" / "v3-usability-expectations.csv"
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -51,7 +53,7 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
 
     def test_release_changelog_records_the_current_compatible_version(self) -> None:
         changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        self.assertIn("## [1.1.0] - 2026-08-09", changelog)
+        self.assertIn("## [1.2.0] - 2026-08-10", changelog)
         self.assertIn("向后兼容", changelog)
 
     def test_historical_migration_hashes_verify_against_declared_snapshot(self) -> None:
@@ -102,6 +104,26 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, description)
+
+    def test_entrypoint_discovery_has_positive_and_negative_trigger_contract(self) -> None:
+        description = parse_frontmatter(SKILL_MD.read_text(encoding="utf-8"))["description"]
+        for phrase in (
+            "项目级",
+            "本地 Skill",
+            "SKILL.md",
+            "Skill 合集",
+            "非标准专家包",
+            "内部能力",
+            "安装兼容性",
+            "版本状态",
+            "运行证据",
+        ):
+            with self.subTest(positive=phrase):
+                self.assertIn(phrase, description)
+        for phrase in ("翻译", "普通写作", "无 Skill 目标"):
+            with self.subTest(negative=phrase):
+                self.assertIn(phrase, description)
+        self.assertLessEqual(len(description), 1024)
 
     def test_entrypoint_is_well_below_skill_creator_limits(self) -> None:
         text = SKILL_MD.read_text(encoding="utf-8")
@@ -197,6 +219,12 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
         self.assertNotIn("logical", text)
         self.assertNotIn("surface", text)
         self.assertIn("allow_implicit_invocation: true", text)
+
+    def test_openai_metadata_exposes_cross_agent_discovery_terms(self) -> None:
+        text = OPENAI_YAML.read_text(encoding="utf-8")
+        for phrase in ("项目级", "SKILL.md", "Skill 合集", "非标准专家包", "边界", "证据", "兼容性"):
+            with self.subTest(phrase=phrase):
+                self.assertIn(phrase, text)
 
     def test_report_contract_is_scan_friendly_and_has_single_owners(self) -> None:
         text = (SKILL_DIR / "references" / "report-contracts.md").read_text(encoding="utf-8")
@@ -329,6 +357,20 @@ class AuditInstalledSkillPackageTests(unittest.TestCase):
         self.assertEqual(24, len(current))
         self.assertEqual(24, len({record["case_id"] for record in current}))
         self.assertTrue(all(record["passed"] for record in current))
+
+    def test_v3_usability_matrix_is_parameterized_and_semantic(self) -> None:
+        self.assertTrue(V3_USABILITY_CASES.is_file())
+        self.assertTrue(V3_USABILITY_EXPECTATIONS.is_file())
+        with V3_USABILITY_CASES.open(encoding="utf-8", newline="") as handle:
+            cases = list(csv.DictReader(handle))
+        with V3_USABILITY_EXPECTATIONS.open(encoding="utf-8", newline="") as handle:
+            expectations = list(csv.DictReader(handle))
+        self.assertEqual({"V3-SEL-001", "V3-SEL-002", "V3-MECH-001", "V3-BND-001"}, {row["case_id"] for row in cases})
+        self.assertEqual({row["case_id"] for row in cases}, {row["case_id"] for row in expectations})
+        self.assertTrue(all("define-product-and-roadmap-audit-v3" in row["source_path"] for row in cases))
+        self.assertTrue(any("internal_selection_correct" in row["semantic_checks"] for row in expectations))
+        self.assertTrue(any("core_mechanism_explained" in row["semantic_checks"] for row in expectations))
+        self.assertTrue(any("boundary_actionable" in row["semantic_checks"] for row in expectations))
 
 
 if __name__ == "__main__":

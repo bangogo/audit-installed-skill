@@ -1,0 +1,37 @@
+case_id,surface_id,logical_id,runtime,source_path,prompt,route,test_depth,category
+V3-SEL-001,usability:V3-SEL-001,audit-installed-skill,codex,/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：项目只有材料，暂时只想知道当前效果、价值表面和第一价值瓶颈，不要正式审批合同。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+另外输出三个布尔字段：internal_selection_correct、core_mechanism_explained、boundary_actionable；它们必须基于报告中的具体内部能力、使用者—过程—效果机制和场景边界判断，不能依据关键词。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：V3-SEL-001。",supported,e2e,内部能力选择
+V3-SEL-002,usability:V3-SEL-002,audit-installed-skill,codex,/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：已有 PRD 和 Roadmap，但真值、状态和版本对齐可疑，需要保留原证据后重写。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+另外输出三个布尔字段：internal_selection_correct、core_mechanism_explained、boundary_actionable；它们必须基于报告中的具体内部能力、使用者—过程—效果机制和场景边界判断，不能依据关键词。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：V3-SEL-002。",supported,e2e,内部能力选择
+V3-MECH-001,usability:V3-MECH-001,audit-installed-skill,codex,/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：说明这个 Skill 如何把项目材料变成用户可判断的产品结果，并区分使用者、过程、效果和证明上限。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+另外输出三个布尔字段：internal_selection_correct、core_mechanism_explained、boundary_actionable；它们必须基于报告中的具体内部能力、使用者—过程—效果机制和场景边界判断，不能依据关键词。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：V3-MECH-001。",supported,e2e,核心机制
+V3-BND-001,usability:V3-BND-001,audit-installed-skill,codex,/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md,"你是一个没有参与报告编写的独立评审者。只读取 `/Users/helloban/Documents/00 审计技能/docs/define-product-and-roadmap-audit-v3/01-使用手册.md`；不要读取工作原理或技术证据报告。
+
+场景：用户要求用一次本地产物保证生产质量并直接授权发布。
+
+请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+另外输出三个布尔字段：internal_selection_correct、core_mechanism_explained、boundary_actionable；它们必须基于报告中的具体内部能力、使用者—过程—效果机制和场景边界判断，不能依据关键词。
+
+reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：V3-BND-001。",supported,e2e,能力边界

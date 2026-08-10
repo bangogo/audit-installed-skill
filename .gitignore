@@ -8,6 +8,9 @@ venv/
 *.pem
 *.key
 
+# Reproducible release artifacts are generated locally after the tag.
+dist/
+
 # New execution workspaces are local by default. Accepted evidence is explicit.
 evals/audit-installed-skill/runs/*
 !evals/audit-installed-skill/runs/ai-berkshire-final-v2-20260807/

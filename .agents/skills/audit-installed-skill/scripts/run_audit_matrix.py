@@ -12,7 +12,7 @@ import subprocess
 import threading
 import uuid
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Iterable
@@ -200,10 +200,14 @@ def run_case(
             source = runtime_fixture / name
             destination = case_directory / name
             if source.is_dir() and not destination.exists():
-                shutil.copytree(source, destination)
+                shutil.copytree(source, destination, symlinks=True)
     transcript = case_directory / "transcript.jsonl"
-    command = build_command(
+    effective_case = replace(
         case,
+        prompt=case.prompt.replace("{case_directory}", str(case_directory)),
+    )
+    command = build_command(
+        effective_case,
         allow_public_web=allow_public_web,
     )
     started = datetime.now(timezone.utc)
@@ -256,6 +260,7 @@ def run_case(
         "test_depth": case.test_depth,
         "evidence_level": "live_external" if allow_public_web else "local_runtime",
         "actual_result": result_excerpt,
+        "invocation_prompt": effective_case.prompt,
         "artifact_paths": artifact_paths,
         "exit_code": exit_code,
         "timed_out": timed_out,

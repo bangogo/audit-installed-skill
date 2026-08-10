@@ -2,6 +2,25 @@
 
 本项目使用语义化版本。Git tag 是发布版本的唯一版本号来源；迁移清单和历史证据保持快照语义。
 
+## [1.2.0] - 2026-08-10
+
+向后兼容升级：保留 Skill 名称、调用方式、既有 CLI 参数、状态枚举和历史 V2 报告，同时增加 V3 语义能力合同。
+
+### Added
+
+- 内部能力/模式、真实混淆组、核心价值机制和逐场景边界字段。
+- `01` 的内部能力选择、`02` 的使用者—过程—效果核心机制和 `03` 的能力前沿边界校验。
+- 可参数化报告可用性矩阵与 V3 语义反例回归。
+- `docs/define-product-and-roadmap-audit-v3/` 修复样例及其 accepted 证据。
+- 高信号 Codex/Claude 入口描述、跨客户端详细 README、可重复 ZIP、SHA-256 manifest、安全 dry-run installer 和发布版本校验器。
+- 独立 Codex/Claude fresh-context release run；Codex 审计流程已验收，Claude 宿主 blocker 原样保留且未晋级为发布成功。
+
+### Changed
+
+- `validate_report.py` 支持 `--report-contract-version auto|2|3`；V2 历史合同继续兼容，V3 新运行显式校验内部语义一致性。
+- 外部 Skill、翻译、普通写作和后续工程阶段不得填充 `01` 的内部相似能力表，只能作为边界交接路线。
+- “不能做”必须绑定具体 unsupported 场景边界，不能只用泛化的非触发任务满足合同。
+
 ## [1.1.0] - 2026-08-09
 
 向后兼容升级：保留 `audit-installed-skill` 名称、Codex 调用方式、既有 CLI 参数、三份报告合同和状态枚举。

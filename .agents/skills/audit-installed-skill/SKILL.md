@@ -1,6 +1,6 @@
 ---
 name: audit-installed-skill
-description: "审计已安装、项目级或本地 Skill/Skill 合集，输出 30 秒决策表、使用手册、MECE 能力地图、功能拆解、工作原理、文件职责、用例测试、证据边界与不能做。仅在目标明确为 Skill 目录、SKILL.md 或非标准专家包时使用；不用于普通软件手册、一般代码修复或内容创作。Audits installed/local Skills or Skill bundles for capability maps, how-it-works, file roles, use-case tests, evidence limits, and cannot-do boundaries."
+description: "审计已安装、项目级或本地 Skill、SKILL.md、Skill 合集与非标准专家包，判断用途、内部能力、相似模式、边界、证据、安装兼容性与版本状态，输出 30 秒决策表、使用手册、MECE 能力地图、功能拆解、工作原理、文件职责、用例测试、运行证据、证据上限与不能做。仅在目标明确为 Skill 目录、SKILL.md 或专家包时使用；不用于普通软件手册、一般代码修复、翻译、普通写作、内容创作或无 Skill 目标的任务。Audits installed/local Skills and project Skills, SKILL.md files, bundles, and non-standard expert packages for purpose, internal capabilities, boundaries, evidence, compatibility, versions, how-to, mechanisms, file roles, use-case tests, and cannot-do boundaries."
 ---
 
 # 已安装 Skill 审计
@@ -18,10 +18,12 @@ description: "审计已安装、项目级或本地 Skill/Skill 合集，输出 3
 | 1. 目标定位 | 解析明确名称或绝对路径 | 只有唯一目标才能继续；缺 `SKILL.md` 时标为非标准包、不完整包或合集 |
 | 2. 静态盘点 | 读取[检查流程](references/inspection-workflow.md)，运行 `scripts/inspect_skill.py <target> --format json` | 冻结 `logical_capabilities` 与 `entrypoints`；完整读取目标 `SKILL.md`，再按问题读取必要材料 |
 | 3. 受众与任务重建 | 读取[业务语言规则](references/audience-language.md) | 先回答每项能力帮谁完成什么工作、何时使用、得到什么和如何验收；机器字段不得先于用户价值 |
-| 4. 能力分析 | 读取[分析方法](references/analysis-method.md)，生成 `capability-contracts.jsonl` | 每项能力合同有来源、场景、输入、3–6 阶段、产物验收、依赖、相邻选择和真实调用示例 |
+| 4. 能力分析 | 读取[分析方法](references/analysis-method.md)，生成 V3 `capability-contracts.jsonl` | 每项逻辑能力合同同时冻结内部能力/模式、真实混淆组、核心价值机制和逐场景边界；保留来源、输入、3–6 阶段、产物验收、依赖和真实调用示例 |
 | 5. 边界与测试 | 读取[能力边界](references/capability-boundaries.md)和[用户测试方法](references/user-test-method.md)；批量复测先用 `scripts/build_eval_matrices.py` | 合集默认 full：逐入口安全调用；不得因时间不足保留 `not_run` |
-| 6. 分层报告 | 读取[报告合同](references/report-contracts.md) | `01` 用业务语言指导选择，`02` 给维护者解释实现，`03` 保存技术证据、边界与测试 |
+| 6. 分层报告 | 读取[报告合同](references/report-contracts.md) | `01` 只指导内部能力选择，`02` 解释使用者—过程—效果核心机制，`03` 保存逐能力边界、技术证据与测试 |
 | 7. 验收与校验 | 用 `scripts/run_audit_matrix.py` 记录原始进程证据，用 `scripts/assess_live_results.py` 生成语义候选并合并独立复核；读取[证据验收合同](references/evidence-acceptance.md)，再运行 `scripts/validate_report.py package <directory> --target <target> --coverage full --evidence <accepted.jsonl> --contracts <capability-contracts.jsonl> --evidence-contract accepted --json` | 退出码不得直接晋级 `live_pass`；目标清单、能力合同、`01` 两级清单、`03` 入口、最新 attempt 和已验收证据完全一致 |
+
+新审计的能力合同使用 `contract_version: 3`；历史 V2 合同只按兼容路径读取，不补造内部能力。运行新包校验时显式使用 `--report-contract-version 3`。
 
 将模型、工具、脚本、浏览器、MCP、API 与服务声明按证据层分开：
 
@@ -37,12 +39,15 @@ description: "审计已安装、项目级或本地 Skill/Skill 合集，输出 3
 ## 输出
 
 - 先给一张不超过八行的 Markdown 30 秒决策表，使用业务语言说明这是什么、适合谁、解决什么、如何开始、得到什么、本次验证程度和必要限制；不得用散文或未解释机器字段替代。
-- 优先使用一张主比较表；只有同一格存在真实混淆时才增加差异表。只有两个独立维度都会改变用户选择时才使用二维矩阵。
+- 优先使用一张主比较表；`01` 的“相似能力怎么选”只列审计目标内部的模式、模块或逻辑能力。外部 Skill、翻译、普通写作和后续工程阶段只能作为停止/交接路线，不能填充内部比较表。没有真实混淆时明确写“无内部相似能力”。
+- 只有两个相互独立、都会改变用户选择的维度时才使用二维矩阵；否则使用一维表。常见二维轴为“对象/场景 × 任务/阶段”，不要用外部 Skill、工具名或普通任务凑维度。
 - 关键事实引用文件和行号；长篇或专有提示词只做摘要。
 - 权威来源未固定模型时写 `未指定/未知`，不得根据通用工具名猜测。
 - 聊天正文沿用用户语言；固定中文报告文件名和英文机器值保持不变。
 - 聊天输出三个编号部分；需要文件时，在目标 Skill 目录外只写 `01-使用手册.md`、`02-工作原理.md`、`03-边界与用例.md`，中间能力合同保存在审计工作区。
 - `01` 为每项能力写作用、业务问题、场景、输入、过程、产物、验收、代价、替代路线和调用示例；技术证据链接到 `03`，不在使用卡重复内部字段。
+- `02` 必须说明每项能力的核心本质、使用者视角、使用过程视角、可见效果和证明上限，并给出 3–6 步价值转换链；不得只写通用入口、工具和流程。
+- `03` 的“不能做”必须回溯到 V3 场景边界，写清不能声称/替代的能力、原因、条件和合法交接路线；泛化非目标不能单独满足边界合同。
 
 ## 不可突破的边界
 

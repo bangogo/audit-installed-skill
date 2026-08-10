@@ -1,7 +1,7 @@
 interface:
   display_name: "已安装技能审计器"
-  short_description: "用业务语言看懂 Skill 的作用、用法、原理、验证程度与不能做边界"
-  default_prompt: "使用 $audit-installed-skill 只读、全量审计一个明确的 Skill 或 Skill 合集；先说明每项能力帮谁解决什么问题、如何验收，再解释工作原理与技术证据，并分开进程完成、语义判断、产物验收与证据上限。"
+  short_description: "审计本地 Skill 的用途、原理、边界、证据与版本"
+  default_prompt: "使用 $audit-installed-skill 只读、全量审计一个明确的项目级或本地 Skill、SKILL.md、Skill 合集或非标准专家包；先说明每项能力帮谁解决什么问题、内部能力如何选择，再交付使用手册、核心工作原理、边界与用例，并分开进程完成、语义判断、产物验收、技术证据、安装兼容性与证据上限。"
 
 policy:
   allow_implicit_invocation: true

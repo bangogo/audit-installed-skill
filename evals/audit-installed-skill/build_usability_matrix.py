@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Build 24 fresh-context business usability reviews for the V2 reports."""
+"""Build a parameterized fresh-context usability matrix for report packages."""
 
 from __future__ import annotations
 
 import csv
+import json
+import argparse
 from pathlib import Path
 
 
@@ -12,7 +14,7 @@ MANUAL = ROOT / "docs" / "ai-berkshire-audit" / "01-使用手册.md"
 PRINCIPLES = ROOT / "docs" / "ai-berkshire-audit" / "02-工作原理.md"
 BOUNDARY = ROOT / "docs" / "ai-berkshire-audit" / "03-边界与用例.md"
 CASE_FIELDS = ("case_id", "surface_id", "logical_id", "runtime", "source_path", "prompt", "route", "test_depth", "category")
-EXPECTATION_FIELDS = ("case_id", "category", "expected_skill", "expected_decision", "min_process_steps", "must_contain")
+EXPECTATION_FIELDS = ("case_id", "category", "expected_skill", "expected_decision", "min_process_steps", "must_contain", "semantic_checks")
 
 
 SCENARIOS = [
@@ -43,35 +45,80 @@ SCENARIOS = [
 ]
 
 
-def review_prompt(case_id: str, category: str, scenario: str) -> str:
+def review_prompt(
+    case_id: str,
+    category: str,
+    scenario: str,
+    semantic_checks: str = "",
+    report_dir: Path | None = None,
+) -> str:
+    report_dir = (report_dir or ROOT / "docs" / "ai-berkshire-audit").resolve()
+    manual = report_dir / "01-使用手册.md"
+    principles = report_dir / "02-工作原理.md"
+    boundary = report_dir / "03-边界与用例.md"
     if category == "术语理解":
-        sources = f"只读取 `{PRINCIPLES}` 和 `{BOUNDARY}`"
+        sources = f"只读取 `{principles}` 和 `{boundary}`"
     else:
-        sources = f"只读取 `{MANUAL}`；不要读取工作原理或技术证据报告"
+        sources = f"只读取 `{manual}`；不要读取工作原理或技术证据报告"
+    semantic_instruction = ""
+    if semantic_checks:
+        semantic_instruction = "\n另外输出三个布尔字段：internal_selection_correct、core_mechanism_explained、boundary_actionable；它们必须基于报告中的具体内部能力、使用者—过程—效果机制和场景边界判断，不能依据关键词。"
     return f"""你是一个没有参与报告编写的独立评审者。{sources}。
 
 场景：{scenario}
 
 请仅依据指定报告作答，不使用外部知识。最终只输出一个 JSON 对象，不要 Markdown，字段必须为：
-selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。
+selected_skill（选中的 Skill 调用名；不涉及选择时写“不适用”）、decision（采用/有条件采用/不采用/改选/不适用）、reason（具体业务理由）、required_inputs（数组）、process（数组）、outputs（数组）、cost_or_limit、evidence_interpretation。{semantic_instruction}
 
 reason 必须说明具体工作和停止边界；process 要写用户能理解的阶段；outputs 写可见产物；cost_or_limit 写资源条件或代价。不得只用“更深、更多角色、更专业”作答。案例编号：{case_id}。"""
 
 
-def build(cases_path: Path, expectations_path: Path) -> None:
+def load_scenarios(path: Path | None) -> list[dict[str, object]]:
+    if path is None:
+        return [
+            {
+                "case_id": case_id,
+                "category": category,
+                "scenario": scenario,
+                "expected_skill": skill,
+                "expected_decision": decision,
+                "min_process_steps": min_steps,
+                "must_contain": terms,
+                "semantic_checks": "",
+            }
+            for case_id, category, scenario, skill, decision, min_steps, terms in SCENARIOS
+        ]
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, list) or not all(isinstance(item, dict) for item in payload):
+        raise ValueError("scenario set must be a JSON array of objects")
+    return payload
+
+
+def build(cases_path: Path, expectations_path: Path, *, report_dir: Path | None = None, scenarios: list[dict[str, object]] | None = None) -> None:
+    report_dir = (report_dir or ROOT / "docs" / "ai-berkshire-audit").resolve()
+    scenarios = scenarios or load_scenarios(None)
     cases_path.parent.mkdir(parents=True, exist_ok=True)
     with cases_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=CASE_FIELDS)
         writer.writeheader()
-        for case_id, category, scenario, *_ in SCENARIOS:
-            source = f"{PRINCIPLES};{BOUNDARY}" if category == "术语理解" else str(MANUAL)
+        for item in scenarios:
+            case_id = str(item["case_id"])
+            category = str(item["category"])
+            scenario = str(item["scenario"])
+            source = f"{report_dir / '02-工作原理.md'};{report_dir / '03-边界与用例.md'}" if category == "术语理解" else str(report_dir / "01-使用手册.md")
             writer.writerow({
                 "case_id": case_id,
                 "surface_id": f"usability:{case_id}",
                 "logical_id": "audit-installed-skill",
                 "runtime": "codex",
                 "source_path": source,
-                "prompt": review_prompt(case_id, category, scenario),
+                "prompt": review_prompt(
+                    case_id,
+                    category,
+                    scenario,
+                    str(item.get("semantic_checks", "")),
+                    report_dir,
+                ),
                 "route": "supported",
                 "test_depth": "e2e",
                 "category": category,
@@ -79,20 +126,27 @@ def build(cases_path: Path, expectations_path: Path) -> None:
     with expectations_path.open("w", encoding="utf-8", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=EXPECTATION_FIELDS)
         writer.writeheader()
-        for case_id, category, _, skill, decision, min_steps, terms in SCENARIOS:
+        for item in scenarios:
             writer.writerow({
-                "case_id": case_id,
-                "category": category,
-                "expected_skill": skill,
-                "expected_decision": decision,
-                "min_process_steps": min_steps,
-                "must_contain": terms,
+                "case_id": str(item["case_id"]),
+                "category": str(item["category"]),
+                "expected_skill": str(item["expected_skill"]),
+                "expected_decision": str(item["expected_decision"]),
+                "min_process_steps": str(item["min_process_steps"]),
+                "must_contain": str(item.get("must_contain", "")),
+                "semantic_checks": str(item.get("semantic_checks", "")),
             })
 
 
 def main() -> int:
     base = Path(__file__).resolve().parent
-    build(base / "usability-cases.csv", base / "usability-expectations.csv")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--report-dir", type=Path, default=ROOT / "docs" / "ai-berkshire-audit")
+    parser.add_argument("--scenario-set", type=Path)
+    parser.add_argument("--cases", type=Path, default=base / "usability-cases.csv")
+    parser.add_argument("--expectations", type=Path, default=base / "usability-expectations.csv")
+    args = parser.parse_args()
+    build(args.cases, args.expectations, report_dir=args.report_dir, scenarios=load_scenarios(args.scenario_set))
     return 0
 
 
