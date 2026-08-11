@@ -78,6 +78,10 @@ def collect_skill_files(skill_root: Path) -> list[tuple[str, Path]]:
         for child in sorted(source.rglob("*")):
             if child.is_symlink():
                 raise ValueError(f"Skill distribution refuses symlink: {child}")
+            # Local bytecode caches are never packaged; their presence after a
+            # test run is normal, so skip them silently rather than failing.
+            if "__pycache__" in child.parts or child.suffix == ".pyc":
+                continue
             if not child.is_file():
                 continue
             relative = child.relative_to(skill_root)
@@ -91,7 +95,47 @@ def readme_files(root: Path, staging_manifest: dict[str, object]) -> dict[str, b
     readme = root / "README.md"
     if not readme.is_file() or readme.is_symlink():
         raise FileNotFoundError("root README.md is required for distribution")
-    install = """# 安装说明\n\n本 ZIP 是无符号链接、可重复构建的 `audit-installed-skill` 运行包。\n\n## 1. 先校验\n\n```bash\nshasum -a 256 audit-installed-skill-v1.2.0.zip\n```\n\n将结果与同目录 `.sha256` 比较，再阅读外层 `README.md`。\n\n## 2. 使用安全安装器\n\n安装器默认 dry-run，确认计划后再显式加入 `--apply`：\n\n```bash\npython3 install_skill.py --package audit-installed-skill-v1.2.0.zip \\\n  --client codex --destination /absolute/path/to/project\npython3 install_skill.py --package audit-installed-skill-v1.2.0.zip \\\n  --client codex --destination /absolute/path/to/project --apply\n```\n\n`codex`、`claude`、`workbuddy` 和 `generic` 使用标准目录；Claude 的 `.claude/skills/audit-installed-skill` 只建立到 `.agents/skills/audit-installed-skill` 的相对链接。安装器拒绝已有目标、路径穿越和 ZIP 符号链接。\n\n## 3. 新建上下文验证\n\nCodex 使用 `$audit-installed-skill`，Claude Code 使用 `/audit-installed-skill`，并给出唯一目标路径。\n"""
+    version = staging_manifest["version"]
+    install = f"""# 安装说明
+
+本 ZIP 是无符号链接、可重复构建的 `audit-installed-skill` v{version} 运行包。
+克隆或解压后，从外层目录（含 `install_skill.py` 与 `audit-installed-skill/`）执行下面任一路线。
+
+## 路线 A：一行复制到用户级目录（最快）
+
+把 Skill 目录复制到对应客户端的用户级目录，新建上下文即可用：
+
+```bash
+# Codex：新版优先 ~/.codex/skills/（OpenAI 系统技能也在此）；官方文档另有 ~/.agents/skills/
+cp -R audit-installed-skill ~/.codex/skills/
+
+# Claude Code：~/.claude/skills/ 支持符号链接，无需复制第二份
+cp -R audit-installed-skill ~/.claude/skills/
+
+# WorkBuddy：放进其 Skill 目录，或通过应用内 Marketplace 安装
+```
+
+随后 Codex 调用 `$audit-installed-skill`，Claude Code 调用 `/audit-installed-skill`，并给出唯一目标路径。
+
+## 路线 B：可校验的安全安装器（项目级，默认 dry-run）
+
+```bash
+# 1. 先校验完整性
+shasum -a 256 audit-installed-skill-v{version}.zip      # 与同目录 .sha256 比对
+
+# 2. 先看计划，确认后再加 --apply
+python3 install_skill.py --package audit-installed-skill-v{version}.zip \\
+  --client codex --destination /absolute/path/to/project
+python3 install_skill.py --package audit-installed-skill-v{version}.zip \\
+  --client claude --destination /absolute/path/to/project --apply
+```
+
+`--client` 可选 `codex | claude | workbuddy | generic`，统一安装到项目的 `.agents/skills/`；Claude 额外建立 `.claude/skills/audit-installed-skill` → `.agents/skills/audit-installed-skill` 的相对链接。安装器拒绝相对/越界目标、路径穿越、ZIP 符号链接和未授权覆盖。
+
+## 验证
+
+新建上下文，给出唯一目标路径；Codex 调用 `$audit-installed-skill`，Claude Code 调用 `/audit-installed-skill`。完整说明见外层 `README.md`。
+"""
     manifest = (json.dumps(staging_manifest, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
     return {
         "README.md": readme.read_bytes(),

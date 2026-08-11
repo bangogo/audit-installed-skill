@@ -13,10 +13,12 @@
 - 可参数化报告可用性矩阵与 V3 语义反例回归。
 - `docs/define-product-and-roadmap-audit-v3/` 修复样例及其 accepted 证据。
 - 高信号 Codex/Claude 入口描述、跨客户端详细 README、可重复 ZIP、SHA-256 manifest、安全 dry-run installer 和发布版本校验器。
+- 面向落地页的三平台安装说明：一行复制到 `~/.codex/skills/`、`~/.claude/skills/` 或 WorkBuddy，叠加可校验的 ZIP 安装器双路径；并标注 Codex 用户级目录在新版与官方文档间的差异。
 - 独立 Codex/Claude fresh-context release run；Codex 审计流程已验收，Claude 宿主 blocker 原样保留且未晋级为发布成功。
 
 ### Changed
 
+- `package_skill.py` 打包时静默跳过本地 `__pycache__`/`*.pyc`，测试后构建不再硬失败。
 - `validate_report.py` 支持 `--report-contract-version auto|2|3`；V2 历史合同继续兼容，V3 新运行显式校验内部语义一致性。
 - 外部 Skill、翻译、普通写作和后续工程阶段不得填充 `01` 的内部相似能力表，只能作为边界交接路线。
 - “不能做”必须绑定具体 unsupported 场景边界，不能只用泛化的非触发任务满足合同。
